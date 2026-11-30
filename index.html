@@ -2645,6 +2645,9 @@ const ALIAS_FACTSHEET = {
   // El Excel abrevia "Rta" y el archivo escribe "Renta" completo.
   // La clave se arma con MARCA para no escribir el nombre comercial.
   [slugFondo(MARCA + ' Rta Fija Estrategica')]: 'rentafijaestrategica',
+  // Desde oct-26 el archivo abrevia "Renta Fija" como "RF" (RFGlobal). Sin
+  // este alias el cruce por parecido engancha el PDF viejo RentaFijaGlobal.
+  [slugFondo(MARCA + ' Renta Fija Global')]: 'rfglobal',
 };
 
 /* Busca el factsheet de un fondo. Los nombres del Excel y los de los
