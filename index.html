@@ -2598,13 +2598,24 @@ const HORIZONTE_LABELS = { '<1m':'Menos de 1 mes', '<3m':'Menos de 3 meses', '<6
 
    Si un fondo no tiene PDF subido, el nombre queda como texto plano. No hay
    fallback a ningun sitio externo.
+
+   Para no ocupar Deployment Storage en Vercel, los PDF NO se publican con
+   este sitio (cada deploy copiaba los ~22 MB de /WEEKLY). Se sirven desde el
+   sitio del Weekly Fondos, que tiene la misma carpeta /WEEKLY y devuelve el
+   header CORS en factsheets.json. Si ese indice no se puede leer, se usa el
+   factsheets.json local; los links apuntan igual al sitio del Weekly.
 --------------------------------------------------------------------- */
+const FACTSHEETS_BASE = 'https://weekly-fondos-dashboard.vercel.app/';
 let FACTSHEETS = [];
 const FACTSHEET_CACHE = new Map();
 
 function cargarFactsheets(){
-  return fetch('factsheets.json')
-    .then(r=> r.ok ? r.json() : null)
+  const leer = (url, opts)=> fetch(url, opts).then(r=> r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)));
+  return leer(FACTSHEETS_BASE + 'factsheets.json', { cache: 'no-store' })
+    .catch(err=>{
+      console.warn('No se pudo leer factsheets.json del Weekly Fondos; se usa el índice local.', err);
+      return leer('factsheets.json');
+    })
     .then(data=>{
       // Formato nuevo: { generado, archivos:[...] }
       FACTSHEETS = (data && Array.isArray(data.archivos)) ? data.archivos : [];
@@ -2710,7 +2721,7 @@ function fondoNameHtml(nombre){
   if(!fs) return visible;
   const fecha = fmtFechaFactsheet(fs.fecha);
   const title = `Ver factsheet de ${visible}${fecha ? ` (al ${fecha})` : ''}`;
-  return `<a href="${fs.url}" target="_blank" rel="noopener" class="fondo-link" title="${title}">${visible}</a>`;
+  return `<a href="${FACTSHEETS_BASE}${fs.url}" target="_blank" rel="noopener" class="fondo-link" title="${title}">${visible}</a>`;
 }
 
 // tipo: 'Sugerida' usa la matriz PORTFOLIOS; 'Personalizada' usa customPortfolio
