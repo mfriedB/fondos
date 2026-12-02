@@ -1640,6 +1640,11 @@
   .cup-arch-cols select.falta{ border-color:#E0A100; background:#FFF8E1; font-weight:700; }
   .cup-arch-aviso{ display:block; margin-top:6px; padding:7px 10px; border-radius:7px; background:#FFF6E5; border:1px solid #F1D48A; color:#8A5A0F; font-weight:600; }
   .cup-pdf-estado .cup-pdf-semanas{ white-space:nowrap; overflow:hidden; }
+  .cup-solo-ten-fila{ display:block; margin-top:8px; }
+  .cup-solo-ten{ font:inherit; font-size:12.5px; font-weight:700; color:var(--navy); background:#fff; border:1.5px solid var(--accent); border-radius:7px; padding:5px 12px; cursor:pointer; }
+  .cup-solo-ten:hover{ background:#F3F6FD; }
+  .cup-solo-ten.activo{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .cup-solo-ten:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .cup-pdf-estado .cup-pdf-sem{ font:inherit; font-weight:700; color:var(--accent); background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
 
   .tab-toolbar{ gap:10px; }
@@ -4778,7 +4783,7 @@ function activarTab(nombre){
    Si el archivo falta, la solapa no se muestra y el resto sigue igual.
 ===================================================================== */
 let REINV = { ok: false, eventos: [], tipos: {}, reglas: {}, completoHasta: null, actualizado: '', corteDuration: 2 };
-const CUP = { semana: 0, soloDestacados: false, montos: {}, busca: '', arch: null };
+const CUP = { semana: 0, soloDestacados: false, soloTenencias: false, montos: {}, busca: '', arch: null };
 const CUP_SEMANAS_MAX = 30;
 const CUP_DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const CUP_MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -4870,8 +4875,18 @@ function cupSemanas(){
   }
   return out;
 }
+/* Tickers del archivo de tenencias que tienen pagos en el calendario.
+   Con el filtro "solo mis tenencias" activo, solo se muestran sus pagos. */
+function cupTickersTenencias(){
+  const a = CUP.arch;
+  return (a && !a.error && a.con && a.con.length) ? new Set(a.con.map(c => c.ticker)) : null;
+}
+function cupFiltroTenencias(){
+  return CUP.soloTenencias ? cupTickersTenencias() : null;
+}
 function cupEventosDeSemana(s){
-  return REINV.eventos.filter(e => e.fecha >= s.ini && e.fecha <= s.fin && (!CUP.soloDestacados || e.destacado));
+  const ten = cupFiltroTenencias();
+  return REINV.eventos.filter(e => e.fecha >= s.ini && e.fecha <= s.fin && (!CUP.soloDestacados || e.destacado) && (!ten || ten.has(e.ticker)));
 }
 /* Lo que se muestra: los cobros de la semana elegida o, si hay una busqueda,
    todos los pagos del calendario (desde la semana en curso) que coinciden por
@@ -4881,7 +4896,8 @@ function cupEventosVisibles(){
   const sem = cupEventosDeSemana(semanas[CUP.semana]);
   const q = claveTxt(CUP.busca);
   if(!q) return sem;
-  const coincide = REINV.eventos.filter(e => e.fecha >= semanas[0].ini && (claveTxt(e.ticker).includes(q) || claveTxt(e.nombre).includes(q)));
+  const ten = cupFiltroTenencias();
+  const coincide = REINV.eventos.filter(e => e.fecha >= semanas[0].ini && (!ten || ten.has(e.ticker)) && (claveTxt(e.ticker).includes(q) || claveTxt(e.nombre).includes(q)));
   const extra = sem.filter(e => CUP.montos[cupClave(e)] && !coincide.includes(e));
   return coincide.concat(extra);
 }
@@ -5252,7 +5268,7 @@ document.getElementById('cupGraficos').addEventListener('input', (e)=>{
   if(v > 0) CUP.montos[inp.dataset.k] = v; else delete CUP.montos[inp.dataset.k];
   actualizarCup();
 });
-document.getElementById('cupLimpiar').addEventListener('click', ()=>{ CUP.montos = {}; CUP.arch = null; renderCupones(); });
+document.getElementById('cupLimpiar').addEventListener('click', ()=>{ CUP.montos = {}; CUP.arch = null; CUP.soloTenencias = false; renderCupones(); });
 
 /* ---------------------------------------------------------------------
    Tenencias del cliente desde un archivo (PDF, Excel o CSV)
@@ -5694,6 +5710,7 @@ async function cupCargarArchivo(archivo){
     if(!tablas.some(t => t.filas.some(f => f && f.some(c => c != null && String(c).trim() !== '')))) throw new Error('El archivo no tiene datos para leer.');
     previo = { arch: CUP.arch, montos: CUP.montos };
     CUP.arch = { archivo: archivo.name, tablas, eleccion: {} };
+    CUP.soloTenencias = false;
     archAplicar();
     if(!CUP.arch.detalle.length) throw new Error('No se reconocieron tenencias en el archivo: no se encontró ninguna columna con tickers del calendario de pagos junto a una columna de números.');
     // Se va a la primera semana en la que el cliente cobra
@@ -5760,7 +5777,8 @@ function cupRenderEstadoArchivo(){
     // Los desplegables de columnas solo aparecen cuando hace falta elegir (o si ya se eligio a mano)
     + ((faltan || a.detalle.some(d => d.eleccion.manual)) ? columnas : '')
     + (semanas.length ? '<span class="cup-pdf-det cup-pdf-semanas" id="cupPdfSemanas"></span>' : '')
-    + sin;
+    + sin
+    + (a.con.length ? `<span class="cup-solo-ten-fila"><button type="button" class="cup-solo-ten${CUP.soloTenencias ? ' activo' : ''}" data-solo-ten aria-pressed="${CUP.soloTenencias}">${CUP.soloTenencias ? '✓ Mostrando solo los pagos de las tenencias · Ver todos los pagos' : 'Filtrar solo las tenencias'}</button></span>` : '');
   cupAjustarSemanasConCobros(semanas);
 }
 
@@ -5788,6 +5806,16 @@ document.getElementById('cupPdfInput').addEventListener('change', (e)=>{
   if(archivo) cupCargarArchivo(archivo);
 });
 document.getElementById('cupPdfEstado').addEventListener('click', (e)=>{
+  if(e.target.closest('[data-solo-ten]')){
+    CUP.soloTenencias = !CUP.soloTenencias;
+    // Si la semana elegida no tiene pagos de las tenencias, va a la primera que tenga
+    if(CUP.soloTenencias && !cupEventosDeSemana(cupSemanas()[CUP.semana]).length){
+      const s = cupSemanasConCobros()[0];
+      if(s) CUP.semana = s.idx;
+    }
+    renderCupones();
+    return;
+  }
   const b = e.target.closest('[data-sem]');
   if(b) cupElegirSemana(parseInt(b.dataset.sem, 10) || 0);
 });
