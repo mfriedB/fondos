@@ -1,0 +1,54 @@
+# Actualiza cpi.xlsx (inflacion de EE.UU., CPI-U de BLS) para la Calculadora
+# Costo de Oportunidad de patrimonio.html.
+#
+# BLS publica el CPI de un mes entre el 10 y el 15 del mes siguiente, a las
+# 8:30 de Washington. El proceso corre esos dias por la tarde y tambien se
+# puede correr a mano desde la pestaña Actions. Si no hay mes nuevo, no
+# commitea nada.
+
+name: Actualizar inflación de EE.UU. (CPI)
+
+on:
+  schedule:
+    - cron: '37 17 10-17 * *'   # 14:37 de Buenos Aires, del 10 al 17 de cada mes
+  push:
+    paths:
+      - 'scripts/actualizar-cpi.py'
+      - '.github/workflows/actualizar-cpi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cpi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Instalar openpyxl
+        run: pip install openpyxl==3.1.5
+
+      - name: Actualizar cpi.xlsx
+        run: python scripts/actualizar-cpi.py
+
+      - name: Commitear si cambió
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain cpi.xlsx)" ]]; then
+            git add cpi.xlsx
+            git commit -m "Actualizar inflación de EE.UU. (CPI-U, BLS)"
+            git pull --rebase
+            git push
+          else
+            echo "Sin cambios en cpi.xlsx"
+          fi

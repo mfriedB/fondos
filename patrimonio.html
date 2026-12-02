@@ -375,6 +375,63 @@
     border:1.5px solid #C6CEE8; border-radius:7px; background:#fff;
   }
   #carteraTableBody input.monto-fondo-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 2px rgba(52,87,213,0.16); }
+  /* TIR y Duration: se muestran en monoespaciada para que las cifras
+     queden alineadas columna a columna, igual que la inversion. */
+  #carteraTable tbody .tir-value,
+  #carteraTable tbody .dur-value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13.5px;
+    color:var(--navy);
+    white-space:nowrap;
+  }
+  #carteraTable tbody .tir-value.sin-dato,
+  #carteraTable tbody .dur-value.sin-dato{ color:var(--muted); }
+  #carteraTable tfoot .cartera-total-row .tir-total,
+  #carteraTable tfoot .cartera-total-row .dur-total{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    white-space:nowrap;
+  }
+  #carteraTable tfoot .cartera-total-row .sin-dato{ opacity:.65; font-weight:600; }
+  /* Asterisco cuando el ponderado no cubre el 100% de la cartera */
+  .pond-parcial{ font-weight:700; color:var(--muted); margin-left:2px; }
+
+  /* Base de la tasa (ARS / CER / USD): una TIR CER es real y una ARS es
+     nominal, asi que la base va al lado del numero. */
+  .base-chip{
+    display:inline-block;
+    margin-left:6px;
+    padding:1px 5px;
+    border-radius:4px;
+    font-size:9.5px;
+    font-weight:800;
+    letter-spacing:.04em;
+    vertical-align:1px;
+    background:#EEF1FC;
+    color:#5B6785;
+    border:1px solid #DCE4F5;
+    cursor:help;
+  }
+  .base-chip-CER{ background:#C7D3F0; color:#1F3A93; border-color:#A8B8E0; }
+  .base-chip-USD{ background:#E8F5EF; color:#0F8A5F; border-color:#C9E9D8; }
+
+  /* Fila final: una linea por base cuando la cartera las mezcla */
+  .pond-lista{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:3px;
+  }
+  .pond-linea{ display:flex; align-items:center; justify-content:flex-end; }
+  .pond-peso{
+    font-size:10px;
+    font-weight:700;
+    color:var(--navy);
+    opacity:.55;
+    margin-left:4px;
+    min-width:26px;
+    text-align:right;
+  }
   #carteraTable .col-monto{ display:none; }
   #carteraTable.con-montos .col-monto{ display:table-cell; }
   .remove-fondo-btn{
@@ -1011,13 +1068,15 @@
               <th class="num">% objetivo</th>
               <th>Riesgo</th>
               <th>Horizonte</th>
+              <th class="num">TIR</th>
+              <th class="num">Duration</th>
               <th class="num col-monto">Monto (USD)</th>
             </tr>
           </thead>
           <tbody id="carteraTableBody"></tbody>
           <tfoot>
             <tr class="cartera-total-row" id="carteraTotalRow" style="display:none;">
-              <td colspan="4"></td>
+              <td colspan="6"></td>
             </tr>
           </tfoot>
         </table>
@@ -2397,7 +2456,9 @@ function customPctTotal(){
 
 // Los % pueden tener hasta 2 decimales (cuando salen de los montos de cada fondo)
 function redondearPct(v){ return Math.round((Number(v) || 0) * 100) / 100; }
-function fmtPct(v){ return redondearPct(v).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+// Peso de un fondo en la cartera (0 a 100, hasta 2 decimales). No confundir
+// con fmtPct, que formatea rendimientos con signo.
+function fmtPctPeso(v){ return redondearPct(v).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
 function sumaEs100(total){ return Math.abs(total - 100) < 0.005; }
 
 /* Cartera por montos: el asesor escribe cuanto va a cada fondo. El capital
@@ -2537,9 +2598,14 @@ function buildCarteraRows(){
 
   return entries.map(([nombre, pct])=>{
     const fund = fundByName(nombre);
+    // TIR, Duration y base salen de tir_fondos.xlsx, cruzando por nombre de fondo
+    const info = tirDeFondo(nombre);
     return {
       nombre,
       pct,
+      tir: info ? info.tir : null,
+      duration: info && isFinite(info.duration) ? info.duration : null,
+      base: info && info.base ? String(info.base).trim().toUpperCase() : null,
       vcp: fund ? fund.ultimoVCP : null,
       found: !!fund,
       riesgo: fund ? fund.riesgo : null,
@@ -2548,10 +2614,180 @@ function buildCarteraRows(){
   });
 }
 
-function carteraRowHtml(r, i, custom){
+/* Base "esperada": esta pagina trabaja solo en dolar MEP, asi que la tasa
+   que no hace falta aclarar es la USD. */
+function baseEsperada(){ return 'USD'; }
+
+/* Promedio ponderado de un campo (tir / duration), agrupado POR BASE de tasa.
+
+   Por que agrupado: la TIR de un fondo CER es una tasa REAL (rinde inflacion
+   + x%), la de un fondo ARS es NOMINAL y la de un USD esta en moneda dura.
+   Promediarlas en un solo numero da una cifra que no significa nada. Los
+   cruces tipicos son Inflation linked (CER) con fondos ARS, y una cartera en
+   pesos que suma un dolar linked (USD). Cuando hay una sola base, la fila
+   final muestra un unico valor y no se dibujan chips.
+
+   Los fondos sin dato se excluyen y cada base se re-normaliza sobre los que
+   si lo tienen; "cobertura" dice que porcentaje de la cartera quedo
+   representado, para marcarlo con un asterisco cuando es parcial.
+--------------------------------------------------------------------- */
+function ponderadosPorBase(rows, campo){
+  const grupos = new Map();
+  let pesoCartera = 0;
+  // Orden de aparicion de cada base, siguiendo el orden visual de las filas
+  // de la cartera (no el peso), para que si Inflation linked (CER) esta
+  // arriba en la tabla, su linea tambien quede arriba en el ponderado.
+  const orden = [];
+
+  (rows || []).forEach(r=>{
+    const w = Number(r.pct) || 0;
+    if(w <= 0) return;
+    pesoCartera += w;
+
+    const v = r[campo];
+    if(v === null || v === undefined || !isFinite(v)) return;
+
+    const base = r.base || 's/base';
+    if(!grupos.has(base)){
+      grupos.set(base, { base, peso: 0, suma: 0 });
+      orden.push(base);
+    }
+    const g = grupos.get(base);
+    g.peso += w;
+    g.suma += v * w;
+  });
+
+  const lista = orden.map(base=>{
+    const g = grupos.get(base);
+    return {
+      base: g.base,
+      valor: g.suma / g.peso,
+      peso: g.peso,
+      share: pesoCartera ? g.peso / pesoCartera : 0,
+    };
+  });
+
+  const pesoConDato = lista.reduce((acc, g)=> acc + g.peso, 0);
+
+  return {
+    grupos: lista,
+    pesoCartera,
+    cobertura: pesoCartera ? pesoConDato / pesoCartera : 0,
+  };
+}
+
+// 0.285 -> "28,50%"   |   null -> null
+function fmtTir(v){
+  if(v === null || v === undefined || !isFinite(v)) return null;
+  return (v * 100).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+}
+
+// 0.78 -> "0,78"
+function fmtDuration(v){
+  if(v === null || v === undefined || !isFinite(v)) return null;
+  return v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* ¿Hay que mostrar la base al lado de la TIR? Dos motivos para que si:
+
+     1. La cartera mezcla bases. Ahi hay que distinguirlas si o si, porque
+        conviven numeros que no son comparables entre ellos.
+
+     2. Hay una sola base pero NO es la esperada para la moneda. Un fondo
+        CER solo en una cartera en pesos muestra 8,52%, que es una tasa REAL
+        sobre inflacion y no un 8,52% nominal; un dolar linked solo muestra
+        9,57%, que esta en dolares. Sin el chip los dos se leerian como si
+        fueran tasas en pesos.
+
+   Solo cuentan los fondos con peso y con dato, igual que en la fila final
+   (ver ponderadosPorBase), asi que las filas y el total siempre coinciden.
+   Por eso una cartera de un fondo CER junto con Acciones (que no tiene TIR)
+   igual muestra el chip: la unica base con dato sigue siendo CER.
+
+   Una cartera toda ARS en pesos, o toda USD en dolares, no lleva chips:
+   serian todos iguales y no aclararian nada. */
+function hayQueMostrarBase(rows){
+  const bases = new Set();
+  (rows || []).forEach(r=>{
+    if((Number(r.pct) || 0) <= 0) return;
+    if(!r.base) return;
+    const tieneDato = (r.tir !== null && r.tir !== undefined && isFinite(r.tir))
+                   || (r.duration !== null && r.duration !== undefined && isFinite(r.duration));
+    if(tieneDato) bases.add(r.base);
+  });
+  if(bases.size > 1) return true;
+  if(bases.size === 1) return !bases.has(baseEsperada());
+  return false;
+}
+
+// Celdas de TIR / Duration de cada fondo.
+// La TIR va con la base al lado (ARS / CER / USD) porque no son la misma
+// unidad: "CER 6,95%" es una tasa real sobre inflacion y "ARS 28,50%" es
+// nominal. Sin ese rotulo la columna parece comparar cosas comparables.
+// Si el fondo no esta en tir_fondos.xlsx (o no tiene el dato) va "s/d".
+const BASE_TITULOS = {
+  ARS: 'Tasa nominal en pesos',
+  CER: 'Tasa real: rinde por encima de la inflación (CER)',
+  USD: 'Tasa en dólares',
+};
+
+function baseChipHtml(base, extraTitle){
+  if(!base) return '';
+  const t = BASE_TITULOS[base] || `Tasa expresada en base ${base}`;
+  return `<span class="base-chip base-chip-${base}" title="${extraTitle ? extraTitle + ' · ' : ''}${t}">${base}</span>`;
+}
+
+function tirCellHtml(r, mostrarBase){
+  const txt = fmtTir(r.tir);
+  if(!txt){
+    return `<span class="tir-value sin-dato" title="Sin TIR en tir_fondos.xlsx">s/d</span>`;
+  }
+  return `<span class="tir-value">${txt}</span>${mostrarBase ? baseChipHtml(r.base) : ''}`;
+}
+
+function durCellHtml(r){
+  const txt = fmtDuration(r.duration);
+  return txt
+    ? `<span class="dur-value">${txt}</span>`
+    : `<span class="dur-value sin-dato" title="Sin Duration en tir_fondos.xlsx">s/d</span>`;
+}
+
+function ponderadoCellHtml(rows, campo, formateador, label, mostrarBase){
+  const { grupos, cobertura } = ponderadosPorBase(rows, campo);
+  const clase = campo === 'tir' ? 'tir-total' : 'dur-total';
+
+  if(!grupos.length){
+    return `<td class="num" data-label="${label}"><span class="${clase} sin-dato" title="Ningún fondo de la cartera tiene este dato en tir_fondos.xlsx">s/d</span></td>`;
+  }
+
+  const parcial  = cobertura < 0.999;
+  const mezclada = grupos.length > 1;
+
+  const lineas = grupos.map(g=>{
+    // El peso solo se imprime si hay mas de una base: con una sola siempre
+    // seria 100% y agregaria ruido.
+    const chip = mostrarBase ? baseChipHtml(g.base) : '';
+    const peso = mezclada ? `<span class="pond-peso">${Math.round(g.share * 100)}%</span>` : '';
+    return `<span class="pond-linea"><span class="${clase}">${formateador(g.valor)}</span>${chip}${peso}</span>`;
+  }).join('');
+
+  const detalle = grupos
+    .map(g => `${g.base} ${formateador(g.valor)} sobre el ${Math.round(g.share * 100)}% de la cartera`)
+    .join(' · ');
+
+  const title = mezclada
+    ? `Cada base se pondera por separado porque no son comparables entre sí: ${detalle}.`
+    : (parcial
+        ? `Ponderado sobre el ${Math.round(cobertura * 100)}% de la cartera (los fondos sin dato quedan afuera del cálculo)`
+        : 'Ponderado por el peso de cada fondo en la cartera');
+
+  return `<td class="num" data-label="${label}"><span class="pond-lista" title="${title}">${lineas}${parcial ? '<span class="pond-parcial" title="Hay fondos sin dato: el ponderado se calcula sobre el resto">*</span>' : ''}</span></td>`;
+}
+
+function carteraRowHtml(r, i, custom, mostrarBase){
   const excede = custom && !carteraSuma100();
   const pctCell = custom
-    ? `<div class="pct-cell"><input type="text" inputmode="decimal" maxlength="6" class="pct-input${excede ? ' pct-exceso' : ''}" data-idx="${i}" value="${fmtPct(r.pct)}" aria-label="% de la cartera para ${nombreFondoVisible(r.nombre)}" /><span class="pct-symbol">%</span></div>`
+    ? `<div class="pct-cell"><input type="text" inputmode="decimal" maxlength="6" class="pct-input${excede ? ' pct-exceso' : ''}" data-idx="${i}" value="${fmtPctPeso(r.pct)}" aria-label="% de la cartera para ${nombreFondoVisible(r.nombre)}" /><span class="pct-symbol">%</span></div>`
     : `${r.pct}%`;
 
   const removeBtn = custom
@@ -2567,6 +2803,8 @@ function carteraRowHtml(r, i, custom){
       <td class="num">${pctCell}</td>
       <td>${r.riesgo ? `<span class="tag tag-riesgo-${r.riesgo}">${r.riesgo}</span>` : '—'}</td>
       <td>${r.horizonte || '—'}</td>
+      <td class="num">${tirCellHtml(r, mostrarBase)}</td>
+      <td class="num">${durCellHtml(r)}</td>
       ${custom ? `<td class="num col-monto">${montoFondoInputHtml(i, excede)}</td>` : ''}
     </tr>`;
 }
@@ -2596,7 +2834,7 @@ function addFondoRowHtml(){
 
   return `
     <tr class="add-fondo-row">
-      <td colspan="5">
+      <td colspan="7">
         <select id="addFondoSelect" class="add-fondo-select"${disponibles.length ? '' : ' disabled'}>
           <option value="">${placeholder}</option>
           ${opts}
@@ -2615,11 +2853,12 @@ function renderCartera(){
     ? 'Al agregar un fondo la cartera se reparte en partes iguales, y después podés ajustar el % o el monto de cada uno. Si cargás montos, el capital inicial de la calculadora de patrimonio futuro pasa a ser la suma. Con porcentajes, el monto de cada fondo sale del capital inicial y la cartera se proyecta solo cuando suman exactamente 100%.'
     : 'La cartera se arma con ponderaciones predeterminadas según perfil y horizonte, sobre fondos en dólar MEP. Los montos del plan de aportes se cargan más abajo, en la calculadora de patrimonio futuro.';
 
-  let body = rows.map((r, i)=> carteraRowHtml(r, i, custom)).join('');
+  const mostrarBase = hayQueMostrarBase(rows);
+  let body = rows.map((r, i)=> carteraRowHtml(r, i, custom, mostrarBase)).join('');
   if(custom){
     body += addFondoRowHtml();
   } else if(!rows.length){
-    body = '<tr><td colspan="4" class="cartera-empty-msg">No hay fondos definidos para esta combinación.</td></tr>';
+    body = '<tr><td colspan="6" class="cartera-empty-msg">No hay fondos definidos para esta combinación.</td></tr>';
   }
   document.getElementById('carteraTableBody').innerHTML = body;
 
@@ -2634,14 +2873,22 @@ function renderCarteraTotals(rows, custom){
   const totalRow = document.getElementById('carteraTotalRow');
   const totalMonto = custom ? customPortfolio.reduce((a, it)=> a + montoDeFondo(it), 0) : 0;
 
-  // El total solo tiene sentido en la cartera personalizada (control de los %)
-  totalRow.style.display = custom ? '' : 'none';
+  // TIR y Duration ponderadas por el peso de cada fondo (mismo criterio que
+  // index.html). En la personalizada solo se muestran si los % suman 100%.
+  const mostrarBase = hayQueMostrarBase(rows);
+  const tirCell = invalida ? '<td class="num">—</td>' : ponderadoCellHtml(rows, 'tir', fmtTir, 'TIR ponderada', mostrarBase);
+  const durCell = invalida ? '<td class="num">—</td>' : ponderadoCellHtml(rows, 'duration', fmtDuration, 'Duration ponderada', mostrarBase);
+  totalRow.style.display = rows.length ? '' : 'none';
   totalRow.innerHTML = custom
     ? `<td>Total</td>
-       <td class="num${invalida ? ' pct-exceso' : ''}">${fmtPct(totalPct)}%</td>
+       <td class="num${invalida ? ' pct-exceso' : ''}">${fmtPctPeso(totalPct)}%</td>
        <td colspan="2"></td>
+       ${tirCell}
+       ${durCell}
        <td class="num col-monto">${(invalida && !customPorMonto) || !totalMonto ? '—' : fmtMoney(totalMonto, 'Dólar')}</td>`
-    : '<td colspan="4"></td>';
+    : `<td colspan="4">Total</td>
+       ${tirCell}
+       ${durCell}`;
 
   const warn = document.getElementById('pctWarning');
 
@@ -2676,10 +2923,10 @@ function renderCarteraTotals(rows, custom){
     warn.textContent = '⚠ Cargá el monto de al menos un fondo.';
   } else if(excede){
     warn.className = 'pct-warning err';
-    warn.textContent = `⚠ Los porcentajes suman ${fmtPct(totalPct)}%: hay que bajar ${fmtPct(totalPct - 100)}%. La cartera se proyecta solo cuando suman exactamente 100%.`;
+    warn.textContent = `⚠ Los porcentajes suman ${fmtPctPeso(totalPct)}%: hay que bajar ${fmtPctPeso(totalPct - 100)}%. La cartera se proyecta solo cuando suman exactamente 100%.`;
   } else {
     warn.className = 'pct-warning err';
-    warn.textContent = `⚠ Los porcentajes suman ${fmtPct(totalPct)}%: falta asignar ${fmtPct(100 - totalPct)}%. La cartera se proyecta solo cuando suman exactamente 100%.`;
+    warn.textContent = `⚠ Los porcentajes suman ${fmtPctPeso(totalPct)}%: falta asignar ${fmtPctPeso(100 - totalPct)}%. La cartera se proyecta solo cuando suman exactamente 100%.`;
   }
 }
 
@@ -2860,7 +3107,7 @@ function renderPatrimonioFuturo(rows){
   // Barra con la tasa usada y cuanto pesa cada fondo dentro de ella
   const detalle = rows
     .filter(r => (Number(r.pct) || 0) > 0 && tirDeFondo(r.nombre))
-    .map(r => `<span class="tb-pct">${fmtPct(r.pct)}%</span> <b>${nombreFondoVisible(r.nombre)}</b> `
+    .map(r => `<span class="tb-pct">${fmtPctPeso(r.pct)}%</span> <b>${nombreFondoVisible(r.nombre)}</b> `
             + `<span class="tb-tir">(TIR ${(tirDeFondo(r.nombre).tir * 100).toFixed(2)}%)</span>`)
     .join(' · ');
   document.getElementById('pfTirBar').innerHTML = `
@@ -3115,7 +3362,7 @@ function sincronizarFilasCartera(){
     const inp = tr.querySelector('.pct-input');
     if(inp){
       inp.classList.toggle('pct-exceso', excede);
-      if(inp !== document.activeElement) inp.value = fmtPct(r.pct);
+      if(inp !== document.activeElement) inp.value = fmtPctPeso(r.pct);
     }
     const mInp = tr.querySelector('.monto-fondo-input');
     if(mInp && mInp !== document.activeElement) mInp.value = valorMontoFondo(i, excede);
@@ -3160,7 +3407,7 @@ carteraBodyEl.addEventListener('focusout', (e)=>{
   const inp = e.target.closest && e.target.closest('.pct-input');
   if(!inp) return;
   const item = customPortfolio[parseInt(inp.dataset.idx, 10)];
-  if(item) inp.value = fmtPct(item.pct);
+  if(item) inp.value = fmtPctPeso(item.pct);
 });
 
 // Monto de cada fondo: al escribirlo la cartera pasa a armarse por montos
@@ -3681,7 +3928,7 @@ function tasaProviderTIR(rows){
   }
   const detalle = rows
     .filter(r => (Number(r.pct) || 0) > 0 && tirDeFondo(r.nombre))
-    .map(r => `<span class="tb-pct">${fmtPct(r.pct)}%</span> <b>${nombreFondoVisible(r.nombre)}</b> `
+    .map(r => `<span class="tb-pct">${fmtPctPeso(r.pct)}%</span> <b>${nombreFondoVisible(r.nombre)}</b> `
             + `<span class="tb-tir">(TIR ${(tirDeFondo(r.nombre).tir * 100).toFixed(2)}%)</span>`)
     .join(' · ');
   const barHtml = `
@@ -3705,7 +3952,7 @@ function tasaProviderRetorno12M(rows){
   const valor = retorno / 100;
   const detalle = rows
     .filter(r => (Number(r.pct) || 0) > 0 && r.found)
-    .map(r => `<span class="tb-pct">${fmtPct(r.pct)}%</span> <b>${nombreFondoVisible(r.nombre)}</b>`)
+    .map(r => `<span class="tb-pct">${fmtPctPeso(r.pct)}%</span> <b>${nombreFondoVisible(r.nombre)}</b>`)
     .join(' · ');
   const barHtml = `
     <span class="tb-label">Retorno de la cartera (últimos 12 meses)</span>

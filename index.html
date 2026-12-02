@@ -3875,7 +3875,9 @@ function customPctTotal(){
 
 // Los % pueden tener hasta 2 decimales (cuando salen de los montos de cada fondo)
 function redondearPct(v){ return Math.round((Number(v) || 0) * 100) / 100; }
-function fmtPct(v){ return redondearPct(v).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+// Peso de un fondo en la cartera (0 a 100, hasta 2 decimales). No confundir
+// con fmtPct, que formatea rendimientos con signo.
+function fmtPctPeso(v){ return redondearPct(v).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
 function sumaEs100(total){ return Math.abs(total - 100) < 0.005; }
 
 /* Cartera por montos: el asesor escribe cuanto va a cada fondo. El monto a
@@ -4088,7 +4090,7 @@ function hayQueMostrarBase(rows){
 function carteraRowHtml(r, i, custom, mostrarBase){
   const excede = custom && !carteraSuma100();
   const pctCell = custom
-    ? `<div class="pct-cell"><input type="text" inputmode="decimal" maxlength="6" class="pct-input${excede ? ' pct-exceso' : ''}" data-idx="${i}" value="${fmtPct(r.pct)}" aria-label="% de la cartera para ${r.nombre}" /><span class="pct-symbol">%</span></div>`
+    ? `<div class="pct-cell"><input type="text" inputmode="decimal" maxlength="6" class="pct-input${excede ? ' pct-exceso' : ''}" data-idx="${i}" value="${fmtPctPeso(r.pct)}" aria-label="% de la cartera para ${r.nombre}" /><span class="pct-symbol">%</span></div>`
     : `${r.pct}%`;
 
   const removeBtn = custom
@@ -4255,7 +4257,7 @@ function renderCarteraTotals(rows, custom){
 
   document.getElementById('carteraTotalRow').innerHTML = custom
     ? `<td>Total</td>
-       <td class="${invalida ? 'pct-exceso' : ''}" data-label="Total %">${fmtPct(totalPct)}%</td>
+       <td class="${invalida ? 'pct-exceso' : ''}" data-label="Total %">${fmtPctPeso(totalPct)}%</td>
        <td colspan="2"></td>
        ${tirCell}
        ${durCell}
@@ -4300,10 +4302,10 @@ function renderCarteraTotals(rows, custom){
     warn.textContent = '⚠ Cargá el monto de al menos un fondo.';
   } else if(excede){
     warn.className = 'pct-warning err';
-    warn.textContent = `⚠ Los porcentajes suman ${fmtPct(totalPct)}%: hay que bajar ${fmtPct(totalPct - 100)}%. La cartera se calcula solo cuando suman exactamente 100%.`;
+    warn.textContent = `⚠ Los porcentajes suman ${fmtPctPeso(totalPct)}%: hay que bajar ${fmtPctPeso(totalPct - 100)}%. La cartera se calcula solo cuando suman exactamente 100%.`;
   } else {
     warn.className = 'pct-warning err';
-    warn.textContent = `⚠ Los porcentajes suman ${fmtPct(totalPct)}%: falta asignar ${fmtPct(100 - totalPct)}%. La cartera se calcula solo cuando suman exactamente 100%.`;
+    warn.textContent = `⚠ Los porcentajes suman ${fmtPctPeso(totalPct)}%: falta asignar ${fmtPctPeso(100 - totalPct)}%. La cartera se calcula solo cuando suman exactamente 100%.`;
   }
 }
 
@@ -4355,7 +4357,7 @@ function sincronizarFilasCartera(){
     const inp = tr.querySelector('.pct-input');
     if(inp){
       inp.classList.toggle('pct-exceso', excede);
-      if(inp !== document.activeElement) inp.value = fmtPct(r.pct);
+      if(inp !== document.activeElement) inp.value = fmtPctPeso(r.pct);
     }
     const mInp = tr.querySelector('.monto-fondo-input');
     if(mInp){
@@ -4407,7 +4409,7 @@ carteraBodyEl.addEventListener('focusout', (e)=>{
   const inp = e.target.closest && e.target.closest('.pct-input');
   if(!inp) return;
   const item = customPortfolio[parseInt(inp.dataset.idx, 10)];
-  if(item) inp.value = fmtPct(item.pct);
+  if(item) inp.value = fmtPctPeso(item.pct);
 });
 
 // Monto de cada fondo: al escribirlo la cartera pasa a armarse por montos
@@ -6461,7 +6463,7 @@ function buildPrintReport(clientName){
     return `
       <tr>
         <td>${nombreFondoVisible(r.nombre)}</td>
-        <td>${fmtPct(r.pct)}%</td>
+        <td>${fmtPctPeso(r.pct)}%</td>
         <td>${r.riesgo || '—'}</td>
         <td>${r.horizonte || '—'}</td>
         <td style="text-align:right;">${tirTxt ? tirTxt + (mostrarBasePdf && r.base ? ' ' + r.base : '') : 's/d'}</td>
