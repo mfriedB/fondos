@@ -1602,7 +1602,7 @@
   .comp-ref .cup-check{ padding-bottom:0; }
   .comp-ref-label{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
 
-  .cup-buscar{ font:inherit; font-size:13px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; min-width:320px; color:var(--text); background:#fff; }
+  .cup-buscar{ font:inherit; font-size:13px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; width:360px; max-width:100%; color:var(--text); background:#fff; }
   .cup-buscar:focus{ outline:none; border-color:var(--accent); }
   .cg-opciones{ justify-content:space-between; }
   .cg-resumen{ font-size:12px; color:var(--muted); margin:0 0 10px; }
@@ -1623,6 +1623,11 @@
   .cup-buscar-fila .btn-com{ padding:7px 14px; font-size:13px; }
   /* Carga del resumen de cuenta del cliente (PDF) */
   .cup-pdf-btn{ display:inline-flex; align-items:center; gap:7px; }
+  .cup-titulo-fila{ margin-bottom:4px; align-items:baseline; }
+  .cup-barra{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; margin-bottom:10px; }
+  .cup-barra-der{ display:flex; justify-content:flex-end; }
+  .cup-barra-der .cup-pdf-btn{ padding:7px 14px; font-size:13px; }
+  @media (max-width:1100px){ .cup-barra{ grid-template-columns:1fr; } .cup-barra .cg-nav, .cup-barra-der{ justify-content:flex-start; } }
   .cup-cab-der{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
   .cup-cab-der .cup-pdf-btn{ padding:8px 14px; font-size:13px; }
   @media (max-width:700px){ .cup-cab-der{ align-items:flex-start; } }
@@ -1653,7 +1658,7 @@
   .btn-cupones svg{ flex-shrink:0; }
   .btn-cupones .btn-cupones-flecha{ font-size:16px; line-height:1; opacity:.85; }
   .tab-toolbar{ align-items:center; flex-wrap:wrap; }
-  .cup-volver{ font:inherit; font-size:12.5px; font-weight:700; color:var(--accent); background:none; border:none; padding:0; margin:0 0 10px; cursor:pointer; }
+  .cup-volver{ font:inherit; font-size:12.5px; font-weight:700; color:var(--accent); background:none; border:none; padding:0; margin:0 0 2px; cursor:pointer; }
   .cup-volver:hover{ text-decoration:underline; }
   .cg-estrella{ color:#D99A00; font-size:13px; font-weight:400; }
   /* Todas las filas reservan el lugar de la estrella, asi los tickers arrancan en la misma columna */
@@ -1917,23 +1922,23 @@
 
     <section class="card" id="cupGraficosCard">
       <button type="button" class="cup-volver" id="cupVolver">‹ Volver a la Calculadora de Carteras</button>
-      <div class="chart-header" style="margin-bottom:6px;">
+      <div class="chart-header cup-titulo-fila">
         <h2 style="margin:0;">Reinversión de cupones · cobros de la semana, día por día</h2>
-        <div class="cup-cab-der">
-        <button type="button" class="btn-com cup-pdf-btn" id="cupPdfBtn" title="Lee un archivo con tenencias (resumen de cuenta en PDF, o Excel) y completa los nominales de los instrumentos que figuran">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
-          <span id="cupPdfBtnTxt">Cargar tenencias (PDF o Excel)</span></button><input type="file" id="cupPdfInput" accept=".pdf,.xlsx,.xls,.xlsm,.csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
+        <span class="termo-fecha" id="cupActualizado">Fuente: Calendario de Pagos de 1816</span>
+      </div>
+      <p class="sub">Cargá los nominales del cliente en cada instrumento y abajo aparece el fondo sugerido para reinvertir.</p>
+      <div class="cup-barra">
+        <div class="cup-buscar-fila"><input type="search" id="cupBuscar" class="cup-buscar" placeholder="Buscar por ticker o emisor en todas las semanas" aria-label="Buscar instrumento" autocomplete="off" /><button type="button" class="btn-com sec" id="cupLimpiar" style="display:none;">Borrar nominales</button></div>
         <div class="cg-nav">
           <button type="button" class="range-btn" id="cupPrev" aria-label="Semana anterior">‹ Anterior</button>
           <select id="cupSemanaSelect" aria-label="Semana"></select>
           <button type="button" class="range-btn" id="cupNext" aria-label="Semana siguiente">Siguiente ›</button>
         </div>
+        <div class="cup-barra-der">
+        <button type="button" class="btn-com cup-pdf-btn" id="cupPdfBtn" title="Lee un archivo con tenencias (resumen de cuenta en PDF, o Excel) y completa los nominales de los instrumentos que figuran">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+          <span id="cupPdfBtnTxt">Cargar tenencias (PDF o Excel)</span></button><input type="file" id="cupPdfInput" accept=".pdf,.xlsx,.xls,.xlsm,.csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
         </div>
-      </div>
-      <p class="sub">Cargá los nominales del cliente en cada instrumento y abajo aparece el fondo sugerido para reinvertir.</p>
-      <div class="cg-opciones">
-        <div class="cup-buscar-fila"><input type="search" id="cupBuscar" class="cup-buscar" placeholder="Buscar por ticker o emisor en todas las semanas" aria-label="Buscar instrumento" autocomplete="off" /><button type="button" class="btn-com sec" id="cupLimpiar" style="display:none;">Borrar nominales</button></div>
-        <span class="termo-fecha" id="cupActualizado"></span>
       </div>
       <div id="cupPdfEstado" class="cup-pdf-estado" style="display:none;"></div>
       <div id="cupAvisoCobertura" class="pct-warning warn" style="display:none;margin:0 0 12px;"></div>
@@ -5191,13 +5196,11 @@ function renderCupones(){
   }).join('');
   document.getElementById('cupPrev').disabled = CUP.semana <= 0;
   document.getElementById('cupNext').disabled = CUP.semana >= semanas.length - 1;
-  document.getElementById('cupActualizado').textContent = REINV.actualizado ? `Calendario actualizado al ${REINV.actualizado} · Fuente: 1816` : 'Fuente: 1816';
 
   cupRenderEstadoArchivo();
 
   const aviso = document.getElementById('cupAvisoCobertura');
   const avisos = [];
-  if(REINV.completoHasta && s.fin > REINV.completoHasta) avisos.push(`El calendario cargado llega hasta el ${fechaCorta(REINV.completoHasta)}: esta semana puede estar incompleta.`);
   aviso.style.display = avisos.length ? 'block' : 'none';
   aviso.textContent = avisos.join(' ');
 
