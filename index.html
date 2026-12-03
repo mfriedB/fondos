@@ -5197,9 +5197,6 @@ function renderCupones(){
 
   const aviso = document.getElementById('cupAvisoCobertura');
   const avisos = [];
-  const act = fechaIsoDeCelda(REINV.actualizado);
-  const dias = act ? Math.floor((new Date() - fechaDeIso(act)) / 864e5) : 0;
-  if(dias > 7) avisos.push(`El calendario se bajó de 1816 hace ${dias} días: conviene actualizarlo, porque cambian los índices, las tasas variables y los instrumentos nuevos.`);
   if(REINV.completoHasta && s.fin > REINV.completoHasta) avisos.push(`El calendario cargado llega hasta el ${fechaCorta(REINV.completoHasta)}: esta semana puede estar incompleta.`);
   aviso.style.display = avisos.length ? 'block' : 'none';
   aviso.textContent = avisos.join(' ');
