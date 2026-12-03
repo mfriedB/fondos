@@ -1657,8 +1657,9 @@
   .cup-solo-ten + .cup-solo-ten{ margin-left:8px; }
   .cup-tk-fondo{ position:fixed; inset:0; background:rgba(16,24,48,.45); z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; }
   .cup-tk{ background:#fff; border:2px solid var(--line); border-radius:12px; box-shadow:0 18px 50px rgba(16,24,48,.25); width:min(1240px, 100%); padding:18px 20px 20px; position:relative; }
-  .cup-tk h3{ margin:0 0 2px; font-size:16px; color:var(--navy); }
-  .cup-tk .sub{ margin:0 0 12px; }
+  .cup-tk h3{ margin:0 0 3px; font-size:14px; font-weight:800; color:var(--navy); }
+  .cup-tk .sub{ margin:0 0 12px; font-size:12px; color:var(--muted); }
+  .cup-tk-tabla td.cat{ white-space:nowrap; }
   .cup-tk-cerrar{ position:absolute; top:10px; right:12px; font:inherit; font-size:20px; line-height:1; border:none; background:none; color:var(--muted); cursor:pointer; padding:4px 8px; }
   .cup-tk-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   @media (max-width:900px){ .cup-tk-grid{ grid-template-columns:1fr; } }
@@ -4841,6 +4842,7 @@ function parseVencimientos(wb){
       durationOrigen: celdaTxt(f[12]),
       total: celdaNum(f[13]),      // total que paga el instrumento, en millones de la moneda de cobro
       referencia: celdaTxt(f[15]), // indice o tasa de referencia segun 1816 (A3500, CER, UVA, Tamar, Badlar...)
+      jurisdiccion: celdaTxt(f[14]),
       vr: celdaNum(f[16]),         // valor residual c/100 VN despues del pago, segun 1816
       validado: false, tem: null,
     });
@@ -5814,7 +5816,7 @@ function archAplicar(){
   tenencias.forEach((cant, t)=>{
     const pagos = futuros.filter(e => e.ticker === t);
     pagos.forEach(e => { CUP.montos[cupClave(e)] = Math.round(cant); });
-    a.con.push({ ticker: t, cantidad: cant, pagos: pagos.length, proximo: pagos[0].fecha, desc: descs.get(t) || '', emisor: pagos[0].nombre, tipo: pagos[0].tipo, moneda: pagos[0].moneda });
+    a.con.push({ ticker: t, cantidad: cant, pagos: pagos.length, proximo: pagos[0].fecha, desc: descs.get(t) || '', emisor: pagos[0].nombre, tipo: (pagos[0].tipo === 'Bopreal') ? `Soberano USD ${claveTxt(pagos[0].jurisdiccion).startsWith('estados') ? 'CABLE' : 'MEP'}` : pagos[0].tipo, moneda: pagos[0].moneda });
   });
   a.con.sort((x, y)=> x.proximo < y.proximo ? -1 : (x.proximo > y.proximo ? 1 : x.ticker.localeCompare(y.ticker)));
   a.sin = [...otros].filter(t => !tenencias.has(t)).sort();
@@ -5872,7 +5874,7 @@ function cupAbrirTickers(){
     return `<div class="cup-tk-bloque ${cls}"><h4>${titulo} · ${filas.length}</h4>`
       + (filas.length
         ? `<table class="cup-tk-tabla"><thead><tr><th>Ticker</th><th>Descripción</th><th>Emisor</th><th>Categoría</th><th class="vn">Nominales</th></tr></thead><tbody>`
-          + filas.map(c => `<tr><td class="tk">${escHtml(c.ticker)}</td><td class="desc">${escHtml(c.desc || '—')}</td><td>${escHtml(c.emisor || '—')}</td><td>${escHtml(c.tipo || '—')}</td><td class="vn">${fmtNumCom(c.cantidad, 0)}</td></tr>`).join('')
+          + filas.map(c => `<tr><td class="tk">${escHtml(c.ticker)}</td><td class="desc">${escHtml(c.desc || '—')}</td><td>${escHtml(c.emisor || '—')}</td><td class="cat">${escHtml(c.tipo || '—')}</td><td class="vn">${fmtNumCom(c.cantidad, 0)}</td></tr>`).join('')
           + '</tbody></table>'
         : '<p class="cup-tk-vacio">No hay tickers cargados que paguen en esta moneda.</p>')
       + '</div>';
