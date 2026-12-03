@@ -1,5 +1,5 @@
 {
-  "buildCommand": "rm -rf out && mkdir out && cp -r *.html *.xlsx benchmarks.json factsheets.json libs out/",
+  "buildCommand": "rm -rf out && mkdir out && cp -r *.html *.xlsx benchmarks.json indices.json factsheets.json libs out/",
   "outputDirectory": "out",
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)WEEKLY' ':(exclude)factsheets.json' ':(exclude)scripts' ':(exclude).github' ':(exclude)CNAME' ':(exclude)README.md'",
   "redirects": [
