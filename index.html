@@ -5275,7 +5275,7 @@ function cupRecoHtml(evs, moneda){
   // Primera opcion: el money market de la moneda, con todo lo que se cobra
   const mm = resolverFondo(moneda === 'Dólar' ? 'Money Market USD' : 'Money Market');
   const conCobro = evs.filter(e => e.moneda === moneda && cupCobro(e) > 0);
-  const tickersCable = [...new Set(conCobro.filter(e => /CABLE$/.test(e.tipo)).map(e => e.ticker))];
+  const tickersCable = [...new Set(conCobro.filter(e => /CABLE$/.test(e.tipo) || e.tipo === 'Bopreal').map(e => e.ticker))];
   const primera = tarjeta(mm, c.total, [...new Set(conCobro.map(e => e.ticker))],
     `<p class="cg-fondo-arg">El cobro queda invertido con liquidez inmediata.</p>`
     + (tickersCable.length ? nota('Convertir Dólar Cable a Dólar MEP para suscribir') : ''));
@@ -5816,7 +5816,7 @@ function archAplicar(){
   tenencias.forEach((cant, t)=>{
     const pagos = futuros.filter(e => e.ticker === t);
     pagos.forEach(e => { CUP.montos[cupClave(e)] = Math.round(cant); });
-    a.con.push({ ticker: t, cantidad: cant, pagos: pagos.length, proximo: pagos[0].fecha, desc: descs.get(t) || '', emisor: pagos[0].nombre, tipo: (pagos[0].tipo === 'Bopreal') ? `Soberano USD ${claveTxt(pagos[0].jurisdiccion).startsWith('estados') ? 'CABLE' : 'MEP'}` : pagos[0].tipo, moneda: pagos[0].moneda });
+    a.con.push({ ticker: t, cantidad: cant, pagos: pagos.length, proximo: pagos[0].fecha, desc: descs.get(t) || '', emisor: pagos[0].nombre, tipo: (pagos[0].tipo === 'Bopreal') ? 'Soberano USD CABLE' : pagos[0].tipo,      // los Bopreal pagan dólar cable moneda: pagos[0].moneda });
   });
   a.con.sort((x, y)=> x.proximo < y.proximo ? -1 : (x.proximo > y.proximo ? 1 : x.ticker.localeCompare(y.ticker)));
   a.sin = [...otros].filter(t => !tenencias.has(t)).sort();
