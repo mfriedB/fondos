@@ -4889,8 +4889,9 @@ function cupEventosDeSemana(s){
   return REINV.eventos.filter(e => e.fecha >= s.ini && e.fecha <= s.fin && (!CUP.soloDestacados || e.destacado) && (!ten || ten.has(e.ticker)));
 }
 /* Lo que se muestra: los cobros de la semana elegida o, si hay una busqueda,
-   todos los pagos del calendario (desde la semana en curso) que coinciden por
-   ticker o emisor, mas los de la semana que ya tienen nominales cargados. */
+   solo los pagos del calendario (desde la semana en curso) que coinciden por
+   ticker o emisor. Los nominales ya cargados en otros instrumentos se
+   conservan, pero no aparecen mientras se busca. */
 function cupEventosVisibles(){
   const semanas = cupSemanas();
   const sem = cupEventosDeSemana(semanas[CUP.semana]);
@@ -4898,8 +4899,7 @@ function cupEventosVisibles(){
   if(!q) return sem;
   const ten = cupFiltroTenencias();
   const coincide = REINV.eventos.filter(e => e.fecha >= semanas[0].ini && (!ten || ten.has(e.ticker)) && (claveTxt(e.ticker).includes(q) || claveTxt(e.nombre).includes(q)));
-  const extra = sem.filter(e => CUP.montos[cupClave(e)] && !coincide.includes(e));
-  return coincide.concat(extra);
+  return coincide;
 }
 function cupClave(e){
   return `${e.fecha}|${e.ticker}`;
