@@ -4815,6 +4815,8 @@ function parseVencimientos(wb){
       duration: celdaNum(f[11]),
       durationOrigen: celdaTxt(f[12]),
       total: celdaNum(f[13]),      // total que paga el instrumento, en millones de la moneda de cobro
+      referencia: celdaTxt(f[15]), // indice o tasa de referencia segun 1816 (A3500, CER, UVA, Tamar, Badlar...)
+      vr: celdaNum(f[16]),         // valor residual c/100 VN despues del pago, segun 1816
       validado: false, tem: null,
     });
   });
@@ -4842,6 +4844,108 @@ function parseVencimientos(wb){
 
   out.eventos.sort((a, b)=> a.fecha < b.fecha ? -1 : (a.fecha > b.fecha ? 1 : 0));
   return out;
+}
+
+/* ---------------------------------------------------------------------
+   Ajuste diario con indices del BCRA (indices.json, lo actualiza la
+   GitHub Action "Actualizar indices BCRA").
+   1816 calcula los pagos futuros con el dato del dia en que se bajo el
+   calendario. Aca se corrigen con el ultimo dato publicado:
+     - Dolar linked (A3500): monto x A3500 de 3 dias habiles antes del pago
+       (o el ultimo publicado) / A3500 del dia de la bajada.
+     - CER / UVA: igual, con el indice de 10 dias habiles antes del pago.
+     - Tasa variable (TAMAR / BADLAR de bancos privados): a la renta se le
+       suma la diferencia entre la tasa de cada dia (hasta 5 habiles antes
+       del pago; despues, la ultima) y la del dia de la bajada, sobre el
+       valor residual, para los dias del periodo posteriores a la bajada.
+   Siguen siendo estimados: el monto final lo fija el emisor.
+--------------------------------------------------------------------- */
+let INDICES = null;
+function cargarIndices(){
+  return fetch('indices.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { INDICES = (j && j.series) ? j : null; })
+    .catch(err => { console.warn('No se pudo cargar indices.json; los pagos quedan como los calculó 1816.', err); });
+}
+function idxDatos(clave){
+  const s = INDICES && INDICES.series && INDICES.series[clave];
+  return (s && Array.isArray(s.datos) && s.datos.length) ? s.datos : null;
+}
+// ultimo dato con fecha <= iso (busqueda binaria)
+function idxEn(datos, iso){
+  let lo = 0, hi = datos.length - 1, r = null;
+  while(lo <= hi){ const m = (lo + hi) >> 1; if(datos[m][0] <= iso){ r = datos[m]; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+function restarHabiles(iso, n){
+  const d = fechaDeIso(iso);
+  while(n > 0){ d.setDate(d.getDate() - 1); const w = d.getDay(); if(w !== 0 && w !== 6) n--; }
+  return isoLocal(d);
+}
+const CUP_IDX_NOMBRE = { a3500: 'A3500', cer: 'CER', uva: 'UVA', tamar: 'TAMAR', badlar: 'BADLAR' };
+function cupAjustarConIndices(){
+  if(!REINV.ok || !INDICES) return;
+  const bajada = fechaIsoDeCelda(REINV.actualizado);
+  if(!bajada) return;
+  const fmtF = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+  const anterior = {};
+  REINV.eventos.forEach(e=>{
+    const ant = anterior[e.ticker]; anterior[e.ticker] = e.fecha;
+    if(e.fecha <= bajada) return;
+    const ref = claveTxt(e.referencia);
+    const escalarTotal = (rentaAntes) => {
+      const antes = (rentaAntes || 0) + (e.amort || 0), ahora = (e.renta || 0) + (e.amort || 0);
+      if(e.total != null && antes > 0) e.total = e.total * ahora / antes;
+    };
+
+    // Indices: dolar linked y CER / UVA
+    let clave = null, lag = 0;
+    if(e.tipo === 'Dólar linked' && ref === 'a3500'){ clave = 'a3500'; lag = 3; }
+    else if(e.tipo === 'CER / UVA' && ref.startsWith('cer')){ clave = 'cer'; lag = 10; }
+    else if(e.tipo === 'CER / UVA' && ref.startsWith('uva')){ clave = 'uva'; lag = 10; }
+    if(clave){
+      const ds = idxDatos(clave); if(!ds) return;
+      const objetivo = restarHabiles(e.fecha, lag);
+      if(objetivo <= bajada) return;               // ya estaba fijado cuando se bajo
+      const base = idxEn(ds, bajada), nuevo = idxEn(ds, objetivo);
+      if(!base || !nuevo || nuevo[0] <= base[0] || !(base[1] > 0)) return;
+      const factor = nuevo[1] / base[1];
+      const rentaAntes = e.renta;
+      if(e.renta != null) e.renta *= factor;
+      if(e.amort != null) e.amort *= factor;
+      if(e.total != null) e.total *= factor;
+      e.dato = 'Estimado';
+      e.ajuste = nuevo[0];
+      e.fuente = `${e.fuente ? e.fuente + ' ' : ''}Ajustado con ${CUP_IDX_NOMBRE[clave]} del ${fmtF(nuevo[0])} (${fmtNumCom(nuevo[1], 4)}) contra el del ${fmtF(base[0])} (${fmtNumCom(base[1], 4)}) que usó 1816: ${factor >= 1 ? '+' : ''}${fmtNumCom((factor - 1) * 100, 2)}%.`;
+      return;
+    }
+
+    // Tasa variable: TAMAR o BADLAR
+    if(e.tipo === 'Tasa variable' && (ref === 'tamar' || ref === 'badlar') && e.renta != null && e.vr != null){
+      const ds = idxDatos(ref); if(!ds) return;
+      const base = idxEn(ds, bajada); if(!base) return;
+      const residual = e.vr + (e.amort || 0);       // 1816 informa el residual despues del pago
+      if(!(residual > 0)) return;
+      const ini = (ant && ant > bajada) ? ant : bajada;
+      const corte = restarHabiles(e.fecha, 5);
+      let suma = 0, ult = null;
+      const d = fechaDeIso(ini);
+      for(d.setDate(d.getDate() + 1); isoLocal(d) <= e.fecha; d.setDate(d.getDate() + 1)){
+        const dia = isoLocal(d);
+        const x = idxEn(ds, dia <= corte ? dia : corte);
+        if(x){ suma += x[1] - base[1]; ult = x; }
+      }
+      if(!ult || ult[0] <= base[0]) return;
+      const delta = residual * suma / 100 / 365;
+      const rentaAntes = e.renta;
+      if(rentaAntes + delta <= 0) return;
+      e.renta = rentaAntes + delta;
+      escalarTotal(rentaAntes);
+      e.dato = 'Estimado';
+      e.ajuste = ult[0];
+      e.fuente = `${e.fuente ? e.fuente + ' ' : ''}Ajustado con ${CUP_IDX_NOMBRE[ref]} de bancos privados: ${fmtNumCom(ult[1], 2)}% al ${fmtF(ult[0])} contra ${fmtNumCom(base[1], 2)}% del ${fmtF(base[0])} que usó 1816, para los días del período posteriores a esa fecha.`;
+    }
+  });
 }
 
 function cargarVencimientos(){
@@ -5068,7 +5172,7 @@ function cupPanelHtml(evs, moneda){
         + ((e.renta != null && e.amort) ? `<span class="cg-valor-det">renta ${fmtNumCom(e.renta, 2)} + capital ${fmtNumCom(e.amort, 2)}</span>` : '');
     }
     // "Estimado" solo aplica a pagos futuros: para lo que paga hoy el indice ya esta fijado
-    const marca = (e.dato !== 'Publicado' && e.fecha > hoy) ? `<span class="cup-marca" title="${escHtml(e.fuente)}">${escHtml(e.dato.toLowerCase())}</span>` : '';
+    const marca = (e.dato !== 'Publicado' && e.fecha > hoy) ? `<span class="cup-marca" title="${escHtml(e.fuente)}">${escHtml(e.dato.toLowerCase())}${e.ajuste ? ` al ${e.ajuste.slice(8, 10)}/${e.ajuste.slice(5, 7)}` : ''}</span>` : '';
     return sep + `
       <div class="cg-fila${e.destacado ? ' rel' : ''}">
         <div class="cg-inst">
@@ -5857,10 +5961,12 @@ Promise.all([
   cargarHonorarios(),   // si falla, la solapa de honorarios avisa el error y no bloquea el resto
   cargarBenchmarks(),   // si falla, las lineas de inflacion y dolar no se ofrecen
   cargarVencimientos(), // si falla, la pagina queda sin Reinversion de cupones
+  cargarIndices(),      // si falla, los pagos quedan como los calculo 1816 al bajar el calendario
 ])
   .then(([parsed])=>{
     applyParsedDataset(parsed);
     hideLoadingOverlay();
+    cupAjustarConIndices();
     initCupones();
     initUI();
   })
