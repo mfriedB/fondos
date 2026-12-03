@@ -1486,7 +1486,7 @@
   }
   .cup-ticker{ font-family:'JetBrains Mono',monospace; font-size:13.5px; font-weight:600; color:var(--navy); }
   .cup-nombre{ font-size:11.5px; color:var(--muted); margin-top:1px; }
-  .cup-marca{ font-family:'Inter',sans-serif; font-size:9.5px; font-weight:700; color:#8A5A0F; background:#FDF0DE; border-radius:3px; padding:1px 4px; margin-left:4px; vertical-align:1px; cursor:help; }
+  .cup-marca{ white-space:nowrap; font-family:'Inter',sans-serif; font-size:9.5px; font-weight:700; color:#8A5A0F; background:#FDF0DE; border-radius:3px; padding:1px 4px; margin-left:4px; vertical-align:1px; cursor:help; }
   .cup-marca.ok{ color:var(--pos); background:var(--pos-bg); }
   .cup-pago, .cup-cobro, .cup-mono{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--navy); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .cup-cobro{ font-weight:600; }
@@ -1557,7 +1557,8 @@
   .cg-val{ text-align:right; min-width:0; }
   .cg-valor{ font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:600; color:var(--navy); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .cg-valor.sd{ font-family:inherit; font-weight:500; color:var(--muted); font-size:11.5px; }
-  .cg-valor-det{ display:block; font-size:10px; color:var(--muted); white-space:nowrap; }
+  .cg-valor-det{ display:block; font-size:10px; line-height:1.3; color:var(--muted); white-space:normal; }
+  .cg-valor-det span{ display:block; white-space:nowrap; }
   @media (max-width:520px){
     .cg-fila{ grid-template-columns:minmax(0, 1fr) auto; }
     .cg-pista{ grid-column:1 / -1; grid-row:2; }
@@ -1602,7 +1603,7 @@
   .comp-ref .cup-check{ padding-bottom:0; }
   .comp-ref-label{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
 
-  .cup-buscar{ font:inherit; font-size:13px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; min-width:320px; color:var(--text); background:#fff; }
+  .cup-buscar{ font:inherit; font-size:13px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; width:360px; max-width:100%; color:var(--text); background:#fff; }
   .cup-buscar:focus{ outline:none; border-color:var(--accent); }
   .cg-opciones{ justify-content:space-between; }
   .cg-resumen{ font-size:12px; color:var(--muted); margin:0 0 10px; }
@@ -1623,6 +1624,17 @@
   .cup-buscar-fila .btn-com{ padding:7px 14px; font-size:13px; }
   /* Carga del resumen de cuenta del cliente (PDF) */
   .cup-pdf-btn{ display:inline-flex; align-items:center; gap:7px; }
+  .cup-titulo-fila{ margin-bottom:4px; align-items:baseline; }
+  .cup-barra{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; margin-bottom:10px; }
+  .cup-barra-der{ display:flex; justify-content:flex-end; }
+  .cup-sub-fila{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; min-height:30px; margin-bottom:8px; }
+  .cup-sub-fila .sub{ margin:0; }
+  .cup-limpiar-fila{ margin:-2px 0 10px; }
+  .cup-limpiar-fila .btn-com{ padding:6px 12px; font-size:12.5px; }
+  .cup-barra .cg-nav .range-btn, .cup-barra .cg-nav select{ font-size:13px; color:var(--navy); padding:7px 12px; }
+  .cup-barra .cg-nav .range-btn:disabled{ color:var(--navy); }
+  .cup-barra-der .cup-pdf-btn{ padding:7px 14px; font-size:13px; white-space:nowrap; }
+  @media (max-width:1100px){ .cup-barra{ grid-template-columns:1fr; } .cup-barra .cg-nav, .cup-barra-der{ justify-content:flex-start; } }
   .cup-cab-der{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
   .cup-cab-der .cup-pdf-btn{ padding:8px 14px; font-size:13px; }
   @media (max-width:700px){ .cup-cab-der{ align-items:flex-start; } }
@@ -1640,6 +1652,31 @@
   .cup-arch-cols select.falta{ border-color:#E0A100; background:#FFF8E1; font-weight:700; }
   .cup-arch-aviso{ display:block; margin-top:6px; padding:7px 10px; border-radius:7px; background:#FFF6E5; border:1px solid #F1D48A; color:#8A5A0F; font-weight:600; }
   .cup-pdf-estado .cup-pdf-semanas{ white-space:nowrap; overflow:hidden; }
+  .cup-solo-ten-fila{ display:block; margin-top:8px; }
+  .cup-solo-ten{ font:inherit; font-size:12.5px; font-weight:700; color:var(--navy); background:#fff; border:1.5px solid var(--accent); border-radius:7px; padding:5px 12px; cursor:pointer; }
+  .cup-solo-ten:hover{ background:#F3F6FD; }
+  .cup-solo-ten + .cup-solo-ten{ margin-left:8px; }
+  .cup-tk-fondo{ position:fixed; inset:0; background:rgba(16,24,48,.45); z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; }
+  .cup-tk{ background:#fff; border:2px solid var(--line); border-radius:12px; box-shadow:0 18px 50px rgba(16,24,48,.25); width:min(1240px, 100%); padding:18px 20px 20px; position:relative; }
+  .cup-tk h3{ margin:0 0 3px; font-size:14px; font-weight:800; color:var(--navy); }
+  .cup-tk .sub{ margin:0 0 12px; font-size:12px; color:var(--muted); }
+  .cup-tk-tabla td.cat{ white-space:nowrap; }
+  .cup-tk-cerrar{ position:absolute; top:10px; right:12px; font:inherit; font-size:20px; line-height:1; border:none; background:none; color:var(--muted); cursor:pointer; padding:4px 8px; }
+  .cup-tk-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:900px){ .cup-tk-grid{ grid-template-columns:1fr; } }
+  .cup-tk-bloque h4{ margin:0 0 6px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--navy); padding-bottom:6px; border-bottom:2px solid var(--line); }
+  .cup-tk-bloque.usd h4{ border-color:#17694A; }
+  .cup-tk-bloque.ars h4{ border-color:#33437A; }
+  .cup-tk-tabla{ width:100%; border-collapse:collapse; font-size:12px; }
+  .cup-tk-tabla th{ text-align:left; font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:4px 6px; border-bottom:1px solid var(--line); }
+  .cup-tk-tabla td{ padding:5px 6px; border-bottom:1px solid #F0F2F8; vertical-align:top; color:var(--text); }
+  .cup-tk-tabla td.tk{ font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--navy); white-space:nowrap; }
+  .cup-tk-tabla td.vn, .cup-tk-tabla th.vn{ text-align:right; white-space:nowrap; }
+  .cup-tk-tabla td.vn{ font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:var(--navy); }
+  .cup-tk-tabla td.desc{ color:var(--muted); font-size:11.5px; }
+  .cup-tk-vacio{ font-size:12px; color:var(--muted); margin:8px 0 0; }
+  .cup-solo-ten.activo{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .cup-solo-ten:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .cup-pdf-estado .cup-pdf-sem{ font:inherit; font-weight:700; color:var(--accent); background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
 
   .tab-toolbar{ gap:10px; }
@@ -1648,7 +1685,7 @@
   .btn-cupones svg{ flex-shrink:0; }
   .btn-cupones .btn-cupones-flecha{ font-size:16px; line-height:1; opacity:.85; }
   .tab-toolbar{ align-items:center; flex-wrap:wrap; }
-  .cup-volver{ font:inherit; font-size:12.5px; font-weight:700; color:var(--accent); background:none; border:none; padding:0; margin:0 0 10px; cursor:pointer; }
+  .cup-volver{ font:inherit; font-size:12.5px; font-weight:700; color:var(--accent); background:none; border:none; padding:0; margin:0 0 9px; cursor:pointer; }
   .cup-volver:hover{ text-decoration:underline; }
   .cg-estrella{ color:#D99A00; font-size:13px; font-weight:400; }
   /* Todas las filas reservan el lugar de la estrella, asi los tickers arrancan en la misma columna */
@@ -1912,24 +1949,25 @@
 
     <section class="card" id="cupGraficosCard">
       <button type="button" class="cup-volver" id="cupVolver">‹ Volver a la Calculadora de Carteras</button>
-      <div class="chart-header" style="margin-bottom:6px;">
+      <div class="chart-header cup-titulo-fila">
         <h2 style="margin:0;">Reinversión de cupones · cobros de la semana, día por día</h2>
-        <div class="cup-cab-der">
-        <button type="button" class="btn-com cup-pdf-btn" id="cupPdfBtn" title="Lee un archivo con tenencias (resumen de cuenta en PDF, o Excel) y completa los nominales de los instrumentos que figuran">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
-          <span id="cupPdfBtnTxt">Cargar tenencias (PDF o Excel)</span></button><input type="file" id="cupPdfInput" accept=".pdf,.xlsx,.xls,.xlsm,.csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
+        <span class="termo-fecha" id="cupActualizado">Fuente: Calendario de Pagos de 1816</span>
+      </div>
+      <div class="cup-sub-fila"><p class="sub">Cargá los nominales del cliente en cada instrumento y abajo aparece el fondo sugerido para reinvertir.</p></div>
+      <div class="cup-barra">
+        <div class="cup-buscar-fila"><input type="search" id="cupBuscar" class="cup-buscar" placeholder="Buscar por ticker o emisor en todas las semanas" aria-label="Buscar instrumento" autocomplete="off" /></div>
         <div class="cg-nav">
           <button type="button" class="range-btn" id="cupPrev" aria-label="Semana anterior">‹ Anterior</button>
           <select id="cupSemanaSelect" aria-label="Semana"></select>
           <button type="button" class="range-btn" id="cupNext" aria-label="Semana siguiente">Siguiente ›</button>
         </div>
+        <div class="cup-barra-der">
+        <button type="button" class="btn-com cup-pdf-btn" id="cupPdfBtn" title="Lee un archivo con tenencias (resumen de cuenta en PDF, o Excel) y completa los nominales de los instrumentos que figuran">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+          <span id="cupPdfBtnTxt">Cargar tenencias (PDF o Excel)</span></button><input type="file" id="cupPdfInput" accept=".pdf,.xlsx,.xls,.xlsm,.csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
         </div>
       </div>
-      <p class="sub">Cargá los nominales del cliente en cada instrumento y abajo aparece el fondo sugerido para reinvertir.</p>
-      <div class="cg-opciones">
-        <div class="cup-buscar-fila"><input type="search" id="cupBuscar" class="cup-buscar" placeholder="Buscar por ticker o emisor en todas las semanas" aria-label="Buscar instrumento" autocomplete="off" /><button type="button" class="btn-com sec" id="cupLimpiar" style="display:none;">Borrar nominales</button></div>
-        <span class="termo-fecha" id="cupActualizado"></span>
-      </div>
+      <div class="cup-limpiar-fila" id="cupLimpiarFila" style="display:none;"><button type="button" class="btn-com sec" id="cupLimpiar" style="display:none;">Borrar nominales</button></div>
       <div id="cupPdfEstado" class="cup-pdf-estado" style="display:none;"></div>
       <div id="cupAvisoCobertura" class="pct-warning warn" style="display:none;margin:0 0 12px;"></div>
       <div class="cg-grid" id="cupGraficos"></div>
@@ -4778,7 +4816,7 @@ function activarTab(nombre){
    Si el archivo falta, la solapa no se muestra y el resto sigue igual.
 ===================================================================== */
 let REINV = { ok: false, eventos: [], tipos: {}, reglas: {}, completoHasta: null, actualizado: '', corteDuration: 2 };
-const CUP = { semana: 0, soloDestacados: false, montos: {}, busca: '', arch: null };
+const CUP = { semana: 0, soloDestacados: false, soloTenencias: false, montos: {}, busca: '', arch: null };
 const CUP_SEMANAS_MAX = 30;
 const CUP_DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const CUP_MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -4805,6 +4843,9 @@ function parseVencimientos(wb){
       duration: celdaNum(f[11]),
       durationOrigen: celdaTxt(f[12]),
       total: celdaNum(f[13]),      // total que paga el instrumento, en millones de la moneda de cobro
+      referencia: celdaTxt(f[15]), // indice o tasa de referencia segun 1816 (A3500, CER, UVA, Tamar, Badlar...)
+      jurisdiccion: celdaTxt(f[14]),
+      vr: celdaNum(f[16]),         // valor residual c/100 VN despues del pago, segun 1816
       validado: false, tem: null,
     });
   });
@@ -4832,6 +4873,108 @@ function parseVencimientos(wb){
 
   out.eventos.sort((a, b)=> a.fecha < b.fecha ? -1 : (a.fecha > b.fecha ? 1 : 0));
   return out;
+}
+
+/* ---------------------------------------------------------------------
+   Ajuste diario con indices del BCRA (indices.json, lo actualiza la
+   GitHub Action "Actualizar indices BCRA").
+   1816 calcula los pagos futuros con el dato del dia en que se bajo el
+   calendario. Aca se corrigen con el ultimo dato publicado:
+     - Dolar linked (A3500): monto x A3500 de 3 dias habiles antes del pago
+       (o el ultimo publicado) / A3500 del dia de la bajada.
+     - CER / UVA: igual, con el indice de 10 dias habiles antes del pago.
+     - Tasa variable (TAMAR / BADLAR de bancos privados): a la renta se le
+       suma la diferencia entre la tasa de cada dia (hasta 5 habiles antes
+       del pago; despues, la ultima) y la del dia de la bajada, sobre el
+       valor residual, para los dias del periodo posteriores a la bajada.
+   Siguen siendo estimados: el monto final lo fija el emisor.
+--------------------------------------------------------------------- */
+let INDICES = null;
+function cargarIndices(){
+  return fetch('indices.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { INDICES = (j && j.series) ? j : null; })
+    .catch(err => { console.warn('No se pudo cargar indices.json; los pagos quedan como los calculó 1816.', err); });
+}
+function idxDatos(clave){
+  const s = INDICES && INDICES.series && INDICES.series[clave];
+  return (s && Array.isArray(s.datos) && s.datos.length) ? s.datos : null;
+}
+// ultimo dato con fecha <= iso (busqueda binaria)
+function idxEn(datos, iso){
+  let lo = 0, hi = datos.length - 1, r = null;
+  while(lo <= hi){ const m = (lo + hi) >> 1; if(datos[m][0] <= iso){ r = datos[m]; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+function restarHabiles(iso, n){
+  const d = fechaDeIso(iso);
+  while(n > 0){ d.setDate(d.getDate() - 1); const w = d.getDay(); if(w !== 0 && w !== 6) n--; }
+  return isoLocal(d);
+}
+const CUP_IDX_NOMBRE = { a3500: 'A3500', cer: 'CER', uva: 'UVA', tamar: 'TAMAR', badlar: 'BADLAR' };
+function cupAjustarConIndices(){
+  if(!REINV.ok || !INDICES) return;
+  const bajada = fechaIsoDeCelda(REINV.actualizado);
+  if(!bajada) return;
+  const fmtF = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+  const anterior = {};
+  REINV.eventos.forEach(e=>{
+    const ant = anterior[e.ticker]; anterior[e.ticker] = e.fecha;
+    if(e.fecha <= bajada) return;
+    const ref = claveTxt(e.referencia);
+    const escalarTotal = (rentaAntes) => {
+      const antes = (rentaAntes || 0) + (e.amort || 0), ahora = (e.renta || 0) + (e.amort || 0);
+      if(e.total != null && antes > 0) e.total = e.total * ahora / antes;
+    };
+
+    // Indices: dolar linked y CER / UVA
+    let clave = null, lag = 0;
+    if(e.tipo === 'Dólar linked' && ref === 'a3500'){ clave = 'a3500'; lag = 3; }
+    else if(e.tipo === 'CER / UVA' && ref.startsWith('cer')){ clave = 'cer'; lag = 10; }
+    else if(e.tipo === 'CER / UVA' && ref.startsWith('uva')){ clave = 'uva'; lag = 10; }
+    if(clave){
+      const ds = idxDatos(clave); if(!ds) return;
+      const objetivo = restarHabiles(e.fecha, lag);
+      if(objetivo <= bajada) return;               // ya estaba fijado cuando se bajo
+      const base = idxEn(ds, bajada), nuevo = idxEn(ds, objetivo);
+      if(!base || !nuevo || nuevo[0] <= base[0] || !(base[1] > 0)) return;
+      const factor = nuevo[1] / base[1];
+      const rentaAntes = e.renta;
+      if(e.renta != null) e.renta *= factor;
+      if(e.amort != null) e.amort *= factor;
+      if(e.total != null) e.total *= factor;
+      e.dato = 'Estimado';
+      e.ajuste = nuevo[0];
+      e.fuente = `${e.fuente ? e.fuente + ' ' : ''}Ajustado con ${CUP_IDX_NOMBRE[clave]} del ${fmtF(nuevo[0])} (${fmtNumCom(nuevo[1], 4)}) contra el del ${fmtF(base[0])} (${fmtNumCom(base[1], 4)}) que usó 1816: ${factor >= 1 ? '+' : ''}${fmtNumCom((factor - 1) * 100, 2)}%.`;
+      return;
+    }
+
+    // Tasa variable: TAMAR o BADLAR
+    if(e.tipo === 'Tasa variable' && (ref === 'tamar' || ref === 'badlar') && e.renta != null && e.vr != null){
+      const ds = idxDatos(ref); if(!ds) return;
+      const base = idxEn(ds, bajada); if(!base) return;
+      const residual = e.vr + (e.amort || 0);       // 1816 informa el residual despues del pago
+      if(!(residual > 0)) return;
+      const ini = (ant && ant > bajada) ? ant : bajada;
+      const corte = restarHabiles(e.fecha, 5);
+      let suma = 0, ult = null;
+      const d = fechaDeIso(ini);
+      for(d.setDate(d.getDate() + 1); isoLocal(d) <= e.fecha; d.setDate(d.getDate() + 1)){
+        const dia = isoLocal(d);
+        const x = idxEn(ds, dia <= corte ? dia : corte);
+        if(x){ suma += x[1] - base[1]; ult = x; }
+      }
+      if(!ult || ult[0] <= base[0]) return;
+      const delta = residual * suma / 100 / 365;
+      const rentaAntes = e.renta;
+      if(rentaAntes + delta <= 0) return;
+      e.renta = rentaAntes + delta;
+      escalarTotal(rentaAntes);
+      e.dato = 'Estimado';
+      e.ajuste = ult[0];
+      e.fuente = `${e.fuente ? e.fuente + ' ' : ''}Ajustado con ${CUP_IDX_NOMBRE[ref]} de bancos privados: ${fmtNumCom(ult[1], 2)}% al ${fmtF(ult[0])} contra ${fmtNumCom(base[1], 2)}% del ${fmtF(base[0])} que usó 1816, para los días del período posteriores a esa fecha.`;
+    }
+  });
 }
 
 function cargarVencimientos(){
@@ -4870,20 +5013,31 @@ function cupSemanas(){
   }
   return out;
 }
+/* Tickers del archivo de tenencias que tienen pagos en el calendario.
+   Con el filtro "solo mis tenencias" activo, solo se muestran sus pagos. */
+function cupTickersTenencias(){
+  const a = CUP.arch;
+  return (a && !a.error && a.con && a.con.length) ? new Set(a.con.map(c => c.ticker)) : null;
+}
+function cupFiltroTenencias(){
+  return CUP.soloTenencias ? cupTickersTenencias() : null;
+}
 function cupEventosDeSemana(s){
-  return REINV.eventos.filter(e => e.fecha >= s.ini && e.fecha <= s.fin && (!CUP.soloDestacados || e.destacado));
+  const ten = cupFiltroTenencias();
+  return REINV.eventos.filter(e => e.fecha >= s.ini && e.fecha <= s.fin && (!CUP.soloDestacados || e.destacado) && (!ten || ten.has(e.ticker)));
 }
 /* Lo que se muestra: los cobros de la semana elegida o, si hay una busqueda,
-   todos los pagos del calendario (desde la semana en curso) que coinciden por
-   ticker o emisor, mas los de la semana que ya tienen nominales cargados. */
+   solo los pagos del calendario (desde la semana en curso) que coinciden por
+   ticker o emisor. Los nominales ya cargados en otros instrumentos se
+   conservan, pero no aparecen mientras se busca. */
 function cupEventosVisibles(){
   const semanas = cupSemanas();
   const sem = cupEventosDeSemana(semanas[CUP.semana]);
   const q = claveTxt(CUP.busca);
   if(!q) return sem;
-  const coincide = REINV.eventos.filter(e => e.fecha >= semanas[0].ini && (claveTxt(e.ticker).includes(q) || claveTxt(e.nombre).includes(q)));
-  const extra = sem.filter(e => CUP.montos[cupClave(e)] && !coincide.includes(e));
-  return coincide.concat(extra);
+  const ten = cupFiltroTenencias();
+  const coincide = REINV.eventos.filter(e => e.fecha >= semanas[0].ini && (!ten || ten.has(e.ticker)) && (claveTxt(e.ticker).includes(q) || claveTxt(e.nombre).includes(q)));
+  return coincide;
 }
 function cupClave(e){
   return `${e.fecha}|${e.ticker}`;
@@ -5044,10 +5198,10 @@ function cupPanelHtml(evs, moneda){
         + (parteCapital < 1 ? `<i class="ren" style="width:${((1 - parteCapital) * 100).toFixed(1)}%"></i>` : '')
         + '</span></div>';
       valor = `<span class="cg-valor">${mon} ${fmtNumCom(pago, 2)}</span>`
-        + ((e.renta != null && e.amort) ? `<span class="cg-valor-det">renta ${fmtNumCom(e.renta, 2)} + capital ${fmtNumCom(e.amort, 2)}</span>` : '');
+        + ((e.renta != null && e.amort) ? `<span class="cg-valor-det"><span>renta ${fmtNumCom(e.renta, 2)}</span><span>+ capital ${fmtNumCom(e.amort, 2)}</span></span>` : '');
     }
     // "Estimado" solo aplica a pagos futuros: para lo que paga hoy el indice ya esta fijado
-    const marca = (e.dato !== 'Publicado' && e.fecha > hoy) ? `<span class="cup-marca" title="${escHtml(e.fuente)}">${escHtml(e.dato.toLowerCase())}</span>` : '';
+    const marca = (e.dato !== 'Publicado' && e.fecha > hoy) ? `<span class="cup-marca" title="${escHtml(e.fuente)}">${escHtml(e.dato.toLowerCase())}${e.ajuste ? ` al ${e.ajuste.slice(8, 10)}/${e.ajuste.slice(5, 7)}` : ''}</span>` : '';
     return sep + `
       <div class="cg-fila${e.destacado ? ' rel' : ''}">
         <div class="cg-inst">
@@ -5158,7 +5312,10 @@ function actualizarCup(){
     el.innerHTML = (el.classList.contains('abajo') && !hay) ? '' : cupRecoHtml(evs, el.dataset.reco);
   });
 
-  document.getElementById('cupLimpiar').style.display = Object.keys(CUP.montos).length ? '' : 'none';
+  // Con tenencias cargadas el boton va junto a "Ver tickers"; si no, abajo de la busqueda
+  const conArchivo = !!(CUP.arch && !CUP.arch.error && CUP.arch.con && CUP.arch.con.length);
+  document.getElementById('cupLimpiarFila').style.display = (Object.keys(CUP.montos).length && !conArchivo) ? '' : 'none';
+  document.getElementById('cupLimpiar').style.display = '';
 }
 
 function renderCupones(){
@@ -5175,16 +5332,11 @@ function renderCupones(){
   }).join('');
   document.getElementById('cupPrev').disabled = CUP.semana <= 0;
   document.getElementById('cupNext').disabled = CUP.semana >= semanas.length - 1;
-  document.getElementById('cupActualizado').textContent = REINV.actualizado ? `Calendario actualizado al ${REINV.actualizado} · Fuente: 1816` : 'Fuente: 1816';
 
   cupRenderEstadoArchivo();
 
   const aviso = document.getElementById('cupAvisoCobertura');
   const avisos = [];
-  const act = fechaIsoDeCelda(REINV.actualizado);
-  const dias = act ? Math.floor((new Date() - fechaDeIso(act)) / 864e5) : 0;
-  if(dias > 7) avisos.push(`El calendario se bajó de 1816 hace ${dias} días: conviene actualizarlo, porque cambian los índices, las tasas variables y los instrumentos nuevos.`);
-  if(REINV.completoHasta && s.fin > REINV.completoHasta) avisos.push(`El calendario cargado llega hasta el ${fechaCorta(REINV.completoHasta)}: esta semana puede estar incompleta.`);
   aviso.style.display = avisos.length ? 'block' : 'none';
   aviso.textContent = avisos.join(' ');
 
@@ -5252,7 +5404,7 @@ document.getElementById('cupGraficos').addEventListener('input', (e)=>{
   if(v > 0) CUP.montos[inp.dataset.k] = v; else delete CUP.montos[inp.dataset.k];
   actualizarCup();
 });
-document.getElementById('cupLimpiar').addEventListener('click', ()=>{ CUP.montos = {}; CUP.arch = null; renderCupones(); });
+document.getElementById('cupLimpiar').addEventListener('click', ()=>{ CUP.montos = {}; CUP.arch = null; CUP.soloTenencias = false; renderCupones(); });
 
 /* ---------------------------------------------------------------------
    Tenencias del cliente desde un archivo (PDF, Excel o CSV)
@@ -5481,7 +5633,9 @@ function archAnalizarTabla(tabla, conocidos, votosArchivo){
           nums.push({ clave: 'r' + k, orden: -k, n: n.n, moneda: n.moneda, crudo: f[i], total: f.length, lec: n });
         }
       }
-      if(nums.length) filas.push({ idx, ticker: t, conocido: esConocido(t), nums, largo: f.length });
+      const desc = f.map((c, i) => (i === colT || c == null || archNumero(c)) ? '' : String(c).replace(/\s+/g, ' ').trim())
+        .filter(x => x.length > 1 && archTickerDeCelda(x) !== t).join(' ').slice(0, 90);
+      if(nums.length) filas.push({ idx, ticker: t, conocido: esConocido(t), nums, largo: f.length, desc });
       else if(esConocido(t)) sinNumeros.push(t);
     });
     const base = filas.filter(f => f.conocido);
@@ -5635,7 +5789,7 @@ function archAplicar(){
   ARCH_ESPECIALES = new Set([...conocidos].filter(t => !/^(?=.*[A-Z])[A-Z0-9]{2,8}$/.test(t) || REINV.eventos.some(e => e.ticker !== t && archNormTicker(e.ticker) === t)));
   const conPagos = new Map(futuros.map(e => [archNormTicker(e.ticker), e.ticker]));      // normalizado -> ticker del calendario
   const tenencias = new Map(), otros = new Set();
-  a.detalle = []; a.sinNominal = [];
+  a.detalle = []; a.sinNominal = []; const descs = new Map();
   // Lo que demuestran sobre punto y coma todos los numeros del archivo
   const votosArchivo = { ',': 0, '.': 0 };
   a.tablas.forEach(t => { const v = archVotosDeTabla(t); votosArchivo[','] += v[',']; votosArchivo['.'] += v['.']; });
@@ -5657,7 +5811,7 @@ function archAplicar(){
       const n = f.nums.find(x => x.clave === el.clave);
       if(!n || !(n.n > 0)){ if(f.conocido) a.sinNominal.push(f.ticker); return; }
       const t = conPagos.has(f.ticker) ? conPagos.get(f.ticker) : ((/[DC]$/.test(f.ticker) && conPagos.has(f.ticker.slice(0, -1))) ? conPagos.get(f.ticker.slice(0, -1)) : null);
-      if(t) tenencias.set(t, (tenencias.get(t) || 0) + n.n);
+      if(t){ tenencias.set(t, (tenencias.get(t) || 0) + n.n); if(f.desc && !descs.has(t)) descs.set(t, f.desc); }
       else otros.add(f.ticker);
     });
   });
@@ -5667,17 +5821,24 @@ function archAplicar(){
   tenencias.forEach((cant, t)=>{
     const pagos = futuros.filter(e => e.ticker === t);
     pagos.forEach(e => { CUP.montos[cupClave(e)] = Math.round(cant); });
-    a.con.push({ ticker: t, cantidad: cant, pagos: pagos.length, proximo: pagos[0].fecha });
+    a.con.push({ ticker: t, cantidad: cant, pagos: pagos.length, proximo: pagos[0].fecha, desc: descs.get(t) || '', emisor: pagos[0].nombre, tipo: (pagos[0].tipo === 'Bopreal') ? `Soberano USD ${claveTxt(pagos[0].jurisdiccion).startsWith('estados') ? 'CABLE' : 'MEP'}` : pagos[0].tipo, moneda: pagos[0].moneda });
   });
   a.con.sort((x, y)=> x.proximo < y.proximo ? -1 : (x.proximo > y.proximo ? 1 : x.ticker.localeCompare(y.ticker)));
   a.sin = [...otros].filter(t => !tenencias.has(t)).sort();
   a.sinNominal = [...new Set(a.sinNominal)].filter(t => !tenencias.has(t) && !(/[DC]$/.test(t) && tenencias.has(t.slice(0, -1)))).sort();
 }
 
+function cupCederAlNavegador(){
+  return new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+}
+
 async function cupCargarArchivo(archivo){
   const btn = document.getElementById('cupPdfBtn'), txt = document.getElementById('cupPdfBtnTxt');
   const rotulo = txt.textContent;
   btn.disabled = true; txt.textContent = 'Leyendo el archivo…';
+  // Se le devuelve el control al navegador para que pinte "Leyendo el archivo…" antes de
+  // leer y analizar el archivo (si no, la pantalla queda trabada hasta que termina)
+  await cupCederAlNavegador();
   let previo = { arch: CUP.arch, montos: CUP.montos };
   try{
     const ext = (archivo.name.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();
@@ -5692,8 +5853,10 @@ async function cupCargarArchivo(archivo){
       catch(e){ throw new Error(/password|encrypt/i.test(String(e && e.message)) ? 'El Excel está protegido con contraseña: no se puede leer. Guardalo sin contraseña y volvé a cargarlo.' : 'El archivo no se pudo abrir: puede estar dañado o no ser un Excel o CSV válido.'); }
     }
     if(!tablas.some(t => t.filas.some(f => f && f.some(c => c != null && String(c).trim() !== '')))) throw new Error('El archivo no tiene datos para leer.');
+    await cupCederAlNavegador();
     previo = { arch: CUP.arch, montos: CUP.montos };
     CUP.arch = { archivo: archivo.name, tablas, eleccion: {} };
+    CUP.soloTenencias = false;
     archAplicar();
     if(!CUP.arch.detalle.length) throw new Error('No se reconocieron tenencias en el archivo: no se encontró ninguna columna con tickers del calendario de pagos junto a una columna de números.');
     // Se va a la primera semana en la que el cliente cobra
@@ -5713,6 +5876,35 @@ async function cupCargarArchivo(archivo){
 // Semanas (desde la actual) en las que el cliente tiene cobros cargados
 function cupSemanasConCobros(){
   return cupSemanas().filter(s => REINV.eventos.some(e => e.fecha >= s.ini && e.fecha <= s.fin && CUP.montos[cupClave(e)]));
+}
+
+// Pop up con los tickers cargados del archivo: dolares a la izquierda, pesos a la derecha
+function cupAbrirTickers(){
+  const a = CUP.arch;
+  if(!a || a.error || !a.con || !a.con.length) return;
+  const bloque = (moneda, cls, titulo)=>{
+    const filas = a.con.filter(c => c.moneda === moneda).sort((x, y)=> y.cantidad - x.cantidad);
+    return `<div class="cup-tk-bloque ${cls}"><h4>${titulo} · ${filas.length}</h4>`
+      + (filas.length
+        ? `<table class="cup-tk-tabla"><thead><tr><th>Ticker</th><th>Descripción</th><th>Emisor</th><th>Categoría</th><th class="vn">Nominales</th></tr></thead><tbody>`
+          + filas.map(c => `<tr><td class="tk">${escHtml(c.ticker)}</td><td class="desc">${escHtml(c.desc || '—')}</td><td>${escHtml(c.emisor || '—')}</td><td class="cat">${escHtml(c.tipo || '—')}</td><td class="vn">${fmtNumCom(c.cantidad, 0)}</td></tr>`).join('')
+          + '</tbody></table>'
+        : '<p class="cup-tk-vacio">No hay tickers cargados que paguen en esta moneda.</p>')
+      + '</div>';
+  };
+  const fondo = document.createElement('div');
+  fondo.className = 'cup-tk-fondo';
+  fondo.innerHTML = `<div class="cup-tk" role="dialog" aria-modal="true" aria-label="Tickers cargados">
+      <button type="button" class="cup-tk-cerrar" aria-label="Cerrar">×</button>
+      <h3>Tickers cargados${a.archivo ? ' · ' + escHtml(a.archivo) : ''}</h3>
+      <p class="sub">Instrumentos del archivo con pagos en el calendario, ordenados por nominales (de mayor a menor). La moneda es la de cobro.</p>
+      <div class="cup-tk-grid">${bloque('Dólar', 'usd', 'Pagan en dólares')}${bloque('Pesos', 'ars', 'Pagan en pesos')}</div>
+    </div>`;
+  const cerrar = ()=>{ fondo.remove(); document.removeEventListener('keydown', esc); };
+  const esc = (ev)=>{ if(ev.key === 'Escape') cerrar(); };
+  fondo.addEventListener('click', ev => { if(ev.target === fondo || ev.target.closest('.cup-tk-cerrar')) cerrar(); });
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(fondo);
 }
 
 function cupRenderEstadoArchivo(){
@@ -5760,7 +5952,8 @@ function cupRenderEstadoArchivo(){
     // Los desplegables de columnas solo aparecen cuando hace falta elegir (o si ya se eligio a mano)
     + ((faltan || a.detalle.some(d => d.eleccion.manual)) ? columnas : '')
     + (semanas.length ? '<span class="cup-pdf-det cup-pdf-semanas" id="cupPdfSemanas"></span>' : '')
-    + sin;
+    + sin
+    + (a.con.length ? `<span class="cup-solo-ten-fila"><button type="button" class="cup-solo-ten${CUP.soloTenencias ? ' activo' : ''}" data-solo-ten aria-pressed="${CUP.soloTenencias}">${CUP.soloTenencias ? '✓ Mostrando solo los pagos de las tenencias · Ver todos los pagos' : 'Filtrar solo las tenencias'}</button><button type="button" class="cup-solo-ten" data-ver-tickers>Ver tickers</button><button type="button" class="cup-solo-ten" data-limpiar>Borrar nominales</button></span>` : '');
   cupAjustarSemanasConCobros(semanas);
 }
 
@@ -5788,6 +5981,18 @@ document.getElementById('cupPdfInput').addEventListener('change', (e)=>{
   if(archivo) cupCargarArchivo(archivo);
 });
 document.getElementById('cupPdfEstado').addEventListener('click', (e)=>{
+  if(e.target.closest('[data-ver-tickers]')){ cupAbrirTickers(); return; }
+  if(e.target.closest('[data-limpiar]')){ document.getElementById('cupLimpiar').click(); return; }
+  if(e.target.closest('[data-solo-ten]')){
+    CUP.soloTenencias = !CUP.soloTenencias;
+    // Si la semana elegida no tiene pagos de las tenencias, va a la primera que tenga
+    if(CUP.soloTenencias && !cupEventosDeSemana(cupSemanas()[CUP.semana]).length){
+      const s = cupSemanasConCobros()[0];
+      if(s) CUP.semana = s.idx;
+    }
+    renderCupones();
+    return;
+  }
   const b = e.target.closest('[data-sem]');
   if(b) cupElegirSemana(parseInt(b.dataset.sem, 10) || 0);
 });
@@ -5829,10 +6034,12 @@ Promise.all([
   cargarHonorarios(),   // si falla, la solapa de honorarios avisa el error y no bloquea el resto
   cargarBenchmarks(),   // si falla, las lineas de inflacion y dolar no se ofrecen
   cargarVencimientos(), // si falla, la pagina queda sin Reinversion de cupones
+  cargarIndices(),      // si falla, los pagos quedan como los calculo 1816 al bajar el calendario
 ])
   .then(([parsed])=>{
     applyParsedDataset(parsed);
     hideLoadingOverlay();
+    cupAjustarConIndices();
     initCupones();
     initUI();
   })

@@ -1,0 +1,51 @@
+# Actualiza indices.json (A3500, CER, UVA, TAMAR y BADLAR del BCRA) para que la
+# solapa Reinversion de cupones ajuste los pagos futuros que 1816 calculo con el
+# dato del dia en que se bajo el calendario.
+#
+# Corre solo todos los dias habiles (a la mañana y a la noche) y tambien se puede
+# correr a mano desde la pestaña Actions. Si los datos no cambiaron, no commitea nada.
+
+name: Actualizar indices BCRA
+
+on:
+  schedule:
+    - cron: '41 11 * * 1-5'   # 08:41 de Buenos Aires
+    - cron: '53 22 * * 1-5'   # 19:53 de Buenos Aires (despues de que el BCRA publica el A3500)
+  push:
+    paths:
+      - 'scripts/actualizar-indices.mjs'
+      - '.github/workflows/actualizar-indices.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indices-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Generar indices.json
+        run: node scripts/actualizar-indices.mjs
+
+      - name: Commitear si cambió
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain indices.json)" ]]; then
+            git add indices.json
+            git commit -m "Actualizar índices BCRA (A3500, CER, UVA, TAMAR, BADLAR)"
+            git pull --rebase
+            git push
+          else
+            echo "Sin cambios en indices.json"
+          fi
