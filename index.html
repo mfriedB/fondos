@@ -5828,10 +5828,17 @@ function archAplicar(){
   a.sinNominal = [...new Set(a.sinNominal)].filter(t => !tenencias.has(t) && !(/[DC]$/.test(t) && tenencias.has(t.slice(0, -1)))).sort();
 }
 
+function cupCederAlNavegador(){
+  return new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+}
+
 async function cupCargarArchivo(archivo){
   const btn = document.getElementById('cupPdfBtn'), txt = document.getElementById('cupPdfBtnTxt');
   const rotulo = txt.textContent;
   btn.disabled = true; txt.textContent = 'Leyendo el archivo…';
+  // Se le devuelve el control al navegador para que pinte "Leyendo el archivo…" antes de
+  // leer y analizar el archivo (si no, la pantalla queda trabada hasta que termina)
+  await cupCederAlNavegador();
   let previo = { arch: CUP.arch, montos: CUP.montos };
   try{
     const ext = (archivo.name.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();
@@ -5846,6 +5853,7 @@ async function cupCargarArchivo(archivo){
       catch(e){ throw new Error(/password|encrypt/i.test(String(e && e.message)) ? 'El Excel está protegido con contraseña: no se puede leer. Guardalo sin contraseña y volvé a cargarlo.' : 'El archivo no se pudo abrir: puede estar dañado o no ser un Excel o CSV válido.'); }
     }
     if(!tablas.some(t => t.filas.some(f => f && f.some(c => c != null && String(c).trim() !== '')))) throw new Error('El archivo no tiene datos para leer.');
+    await cupCederAlNavegador();
     previo = { arch: CUP.arch, montos: CUP.montos };
     CUP.arch = { archivo: archivo.name, tablas, eleccion: {} };
     CUP.soloTenencias = false;
