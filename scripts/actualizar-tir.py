@@ -44,7 +44,7 @@ EQUIVALENCIAS = {
 
 
 def numero(v):
-    """0.0365 -> 0.0365 | '5,30% (USD)' -> 0.053 | '1,,26%' -> 0.0126 | '-' o vacio -> None"""
+    """0.0365 -> 0.0365 | '5,30% (USD)' -> 0.053 | '28.5%' -> 0.285 | '1,,26%' -> 0.0126 | '-' o vacio -> None"""
     if isinstance(v, (int, float)):
         return float(v)
     if v is None:
@@ -52,7 +52,13 @@ def numero(v):
     m = re.match(r"\s*([\d.,]+)\s*%", re.sub(r",+", ",", str(v)))
     if not m:
         return None
-    return round(float(m.group(1).replace(".", "").replace(",", ".")) / 100, 6)
+    s = m.group(1)
+    if "," in s:
+        s = s.replace(".", "").replace(",", ".")   # formato argentino: 1.234,5
+    elif s.count(".") > 1:
+        s = s.replace(".", "")                     # solo separadores de miles
+    # un solo punto sin coma ('28.5%'): es el decimal
+    return round(float(s) / 100, 6)
 
 
 def pct(x):
