@@ -1,200 +1,207 @@
 {
-  "generado": "2026-11-30T15:23:23.769Z",
+  "generado": "2026-12-09T18:01:54.163Z",
   "archivos": [
     {
       "slug": "acciones",
       "nombre": "Acciones",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Acciones.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Acciones.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "ahorrocortoplazo",
       "nombre": "AhorroCortoPlazo",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.AhorroCortoPlazo.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.AhorroCortoPlazo.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "corporativo",
       "nombre": "Corporativo",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Corporativo.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Corporativo.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "crecimiento",
       "nombre": "Crecimiento",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Crecimiento.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Crecimiento.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "creditoprivado",
       "nombre": "CreditoPrivado",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.CreditoPrivado.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.CreditoPrivado.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "desarrollo",
       "nombre": "Desarrollo",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Desarrollo.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Desarrollo.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "dolarcortoplazo",
       "nombre": "DolarCortoPlazo",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.DolarCortoPlazo.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.DolarCortoPlazo.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "dolarlinked",
       "nombre": "DolarLinked",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.DolarLinked.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.DolarLinked.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "equityselection",
       "nombre": "EquitySelection",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.EquitySelection.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.EquitySelection.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "estrategiaii",
       "nombre": "EstrategiaII",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.EstrategiaII.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.EstrategiaII.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "estrategiaiv",
       "nombre": "EstrategiaIV",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.EstrategiaIV.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.EstrategiaIV.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "excalibur",
       "nombre": "Excalibur",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Excalibur.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Excalibur.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "globalequity",
       "nombre": "GlobalEquity",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.GlobalEquity.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.GlobalEquity.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "infraestructura",
       "nombre": "Infraestructura",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Infraestructura.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Infraestructura.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "institucional",
       "nombre": "Institucional",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Institucional.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Institucional.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "latam",
       "nombre": "Latam",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Latam.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Latam.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "latamselection",
       "nombre": "LatamSelection",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.LatamSelection.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.LatamSelection.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "latamsinarg",
       "nombre": "LatamsinArg",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.LatamsinArg.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.LatamsinArg.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "lecaps",
       "nombre": "Lecaps",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Lecaps.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Lecaps.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "long",
       "nombre": "Long",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Long.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Long.esp.pdf",
+      "esPdf": true
+    },
+    {
+      "slug": "mlfcic",
+      "nombre": "MLFCIC",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.MLFCIC.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "moneymarket",
       "nombre": "MoneyMarket",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.MoneyMarket.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.MoneyMarket.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "moneymarketusd",
       "nombre": "MoneyMarketUSD",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.MoneyMarketUSD.eSP.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.MoneyMarketUSD.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "ons",
       "nombre": "ONs",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.ONs.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.ONs.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "opportunity",
       "nombre": "Opportunity",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Opportunity.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Opportunity.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "performancei",
       "nombre": "PerformanceI",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.PerformanceI.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.PerformanceI.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "performancexiii",
       "nombre": "PerformanceXIII",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.PerformanceXIII.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.PerformanceXIII.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "pymes",
       "nombre": "Pymes",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Pymes.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Pymes.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "rentafijaestrategica",
       "nombre": "RentaFijaEstrategica",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.RentaFijaEstrategica.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.RentaFijaEstrategica.esp.pdf",
       "esPdf": true
     },
     {
@@ -207,29 +214,29 @@
     {
       "slug": "rentamixta",
       "nombre": "RentaMixta",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.RentaMixta.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.RentaMixta.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "rfglobal",
       "nombre": "RFGlobal",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.RFGlobal.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.RFGlobal.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "soberano",
       "nombre": "Soberano",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Soberano.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Soberano.esp.pdf",
       "esPdf": true
     },
     {
       "slug": "soja",
       "nombre": "Soja",
-      "fecha": "20261030",
-      "url": "WEEKLY/20261030.Soja.esp.pdf",
+      "fecha": "20261130",
+      "url": "WEEKLY/20261130.Soja.esp.pdf",
       "esPdf": true
     }
   ]
