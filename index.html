@@ -4935,9 +4935,11 @@ function cupAjustarConIndices(){
     if(clave){
       const ds = idxDatos(clave); if(!ds) return;
       const objetivo = restarHabiles(e.fecha, lag);
-      if(objetivo <= bajada) return;               // ya estaba fijado cuando se bajo
+      // 1816 usa el indice del dia de la bajada aunque la fecha de fijacion ya haya pasado
+      // (TZXD6 al 09/12: CER de esos dias y no el de 10 habiles antes del pago), asi que
+      // tambien se corrige hacia atras
       const base = idxEn(ds, bajada), nuevo = idxEn(ds, objetivo);
-      if(!base || !nuevo || nuevo[0] <= base[0] || !(base[1] > 0)) return;
+      if(!base || !nuevo || nuevo[0] === base[0] || !(base[1] > 0)) return;
       const factor = nuevo[1] / base[1];
       const rentaAntes = e.renta;
       if(e.renta != null) e.renta *= factor;
